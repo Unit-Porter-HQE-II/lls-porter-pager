@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0F2942">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LLS - Porter HQE II Pager">
+  <title>LLS - Porter HQE II Pager</title>
+
+  <link rel="manifest" href="manifest.json">
+  <link id="faviconLink" rel="icon" type="image/png" href="data:,">
+  <link id="appleIconLink" rel="apple-touch-icon" href="data:,">
+
+  <style>
+    :root {
+      --navy: #0F2942;
+      --navy-dark: #091B2D;
+      --slate: #475569;
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --border: #CBD5E1;
+      --green: #059669;
+      --green-led: #10B981;
+      --green-bg: #ECFDF5;
+      --green-bd: #A7F3D0;
+      --green-tx: #065F46;
+      --amber: #D97706;
+      --amber-bg: #FFFBEB;
+      --amber-bd: #FCD34D;
+      --amber-tx: #92400E;
+      --blue: #2563EB;
+      --blue-bg: #EFF6FF;
+      --blue-bd: #BFDBFE;
+      --red: #DC2626;
+      --red-bg: #FEF2F2;
+      --red-bd: #FECACA;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: #0F172A;
+      min-height: 100vh;
+      line-height: 1.42;
+      overscroll-behavior-y: contain;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      position: relative;
+    }
+
+    /* OS-Style Pop & Ring Notification Banner */
+    .os-pop-banner {
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      width: calc(100% - 20px);
+      max-width: 460px;
+      z-index: 90;
+      background: rgba(15, 23, 42, 0.96);
+      color: #F8FAFC;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: 0 16px 32px rgba(0, 0, 0, 0.38);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translate(-50%, -140%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.2, 1), opacity 0.24s ease;
+    }
+    .os-pop-banner.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .os-pop-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+    .os-pop-body { min-width: 0; flex: 1; }
+    .os-pop-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #94A3B8;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .os-pop-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-top: 1px;
+      line-height: 1.25;
+    }
+    .os-pop-msg {
+      font-size: 11.5px;
+      color: #CBD5E1;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    /* Pull-to-Refresh Bar */
+    .ptr-wrap {
+      overflow: hidden;
+      height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #E2E8F0;
+      transition: height 0.18s ease;
+      flex-shrink: 0;
+    }
+    .ptr-pill {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      color: var(--navy);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .ptr-pill.ready {
+      background: var(--blue-bg);
+      border-color: var(--blue-bd);
+      color: #1E40AF;
+    }
+
+    /* Sticky Two-Tier App Topbar */
+    .topbar-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+    .topbar-main {
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 11px 12px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .topbar-main h1 {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-sub {
+      font-size: 10.5px;
+      color: #CBD5E1;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .status-led {
+      width: 8.5px;
+      height: 8.5px;
+      border-radius: 999px;
+      background: var(--green-led);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .status-led.syncing {
+      background: #F59E0B;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.32);
+      animation: ledPulse 0.9s ease-in-out infinite;
+    }
+    .status-led.error {
+      background: #EF4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.32);
+    }
+    @keyframes ledPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.65; }
+    }
+
+    /* 3 Screen-Width Responsive Buttons: Pop & Ring | Guide | Language */
+    .topbar-util {
+      background: var(--navy-dark);
+      padding: 7px 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: grid;
+      grid-template-columns: 1.12fr 0.98fr 0.82fr;
+      gap: 6px;
+      width: 100%;
+      container-type: inline-size;
+    }
+    .top-btn {
+      width: 100%;
+      min-width: 0;
+      height: clamp(29px, 7.6cqi, 33px);
+      padding: 0 clamp(6px, 2cqi, 10px);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.11);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: clamp(10.8px, 2.8cqi, 12px);
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .top-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .top-btn.lang {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(125, 211, 252, 0.38);
+      color: #E0F2FE;
+    }
+    .top-btn.sound-on {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #D1FAE5;
+    }
+    .top-btn.sound-off {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(248, 113, 113, 0.42);
+      color: #FEE2E2;
+    }
+
+    /* Weekly Schedule Strip Right Below Header */
+    .week-strip-wrap {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px 10px;
+    }
+    .week-strip-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--slate);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .week-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: none;
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 3px; color: #334155; }
+    .leg-dot { width: 7px; height: 7px; border-radius: 999px; display: inline-block; }
+    .leg-dot.porter { background: var(--green); }
+    .leg-dot.cont { background: var(--amber); }
+
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 4px;
+    }
+    .day-pill {
+      border: 1.5px solid #E2E8F0;
+      background: #F8FAFC;
+      border-radius: 9px;
+      padding: 6px 2px 7px;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      position: relative;
+      transition: all 0.15s;
+    }
+    .day-pill:hover { border-color: #94A3B8; background: #FFFFFF; }
+    .day-pill.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+      box-shadow: 0 3px 8px rgba(15, 41, 66, 0.25);
+    }
+    .day-pill .d-name { font-size: 9.5px; font-weight: 800; opacity: 0.8; text-transform: uppercase; }
+    .day-pill .d-num { font-size: 12px; font-weight: 800; }
+    .day-pill .d-ind { margin-top: 2px; display: inline-flex; align-items: center; justify-content: center; }
+    .day-pill .d-bar { width: 18px; height: 4px; border-radius: 999px; display: inline-block; }
+    .day-pill.is-today:not(.active) {
+      border-color: var(--blue);
+      background: var(--blue-bg);
+    }
+    .today-tag {
+      position: absolute;
+      top: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--blue);
+      color: #FFFFFF;
+      font-size: 7.5px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      box-shadow: 0 1px 3px rgba(37, 99, 235, 0.3);
+    }
+    .day-pill.is-today.active .today-tag {
+      background: #38BDF8;
+      color: #0F172A;
+    }
+
+    /* Main Content Wrapper */
+    .wrap { padding: 12px 12px 8px; flex: 1; }
+
+    /* Cards & Pills */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px;
+      margin-bottom: 11px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+    }
+    .card-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--slate);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: none;
+    }
+    .pill-green { background: var(--green-bg); color: var(--green-tx); border: 1px solid var(--green-bd); }
+    .pill-amber { background: var(--amber-bg); color: var(--amber-tx); border: 1px solid var(--amber-bd); }
+    .pill-blue  { background: var(--blue-bg); color: #1E40AF; border: 1px solid var(--blue-bd); }
+    .pill-navy  { background: #E2E8F0; color: var(--navy); }
+
+    /* Error Box */
+    .err-banner {
+      background: var(--red-bg);
+      border: 1px solid var(--red-bd);
+      color: #991B1B;
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    /* Contingency Card inside Duty Section */
+    .cont-box {
+      background: var(--amber-bg);
+      border: 1.5px solid var(--amber-bd);
+      border-radius: 11px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+    .cont-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .cont-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--amber-tx);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .cont-member {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid #FDE68A;
+      border-radius: 8px;
+      padding: 7px 9px;
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .cont-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0F172A;
+      line-height: 1.25;
+    }
+    .cont-unit {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #92400E;
+      margin-top: 1px;
+    }
+    .cont-shift {
+      font-size: 10px;
+      font-weight: 800;
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #FCD34D;
+      padding: 2px 6px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .cont-cover-banner {
+      margin-top: 7px;
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-bd);
+      color: #1E40AF;
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* AM / PM Duty Selector Cards */
+    .duty-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .duty-card {
+      border: 2px solid #E2E8F0;
+      background: #F8FAFC;
+      border-radius: 11px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .duty-card:hover { border-color: #94A3B8; background: #FFFFFF; }
+    .duty-card.selected {
+      border-color: var(--green);
+      background: var(--green-bg);
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.14);
+    }
+    .duty-card.selected.is-standby {
+      border-color: var(--amber);
+      background: var(--amber-bg);
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.16);
+    }
+    .duty-card.selected.is-cover {
+      border-color: var(--blue);
+      background: var(--blue-bg);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+    }
+    .duty-sess {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--slate);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .duty-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0F172A;
+      line-height: 1.25;
+      margin-top: 1px;
+    }
+    .duty-meta {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #475569;
+    }
+    .duty-badge {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+    .duty-badge.main { background: #DCFCE7; color: #166534; }
+    .duty-badge.ot   { background: #DBEAFE; color: #1E40AF; }
+    .duty-badge.cov  { background: #2563EB; color: #FFFFFF; }
+    .duty-badge.stby { background: #FEF3C7; color: #92400E; }
+
+    /* Form Controls */
+    .field-lbl {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--slate);
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      margin-bottom: 6px;
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 11px;
+    }
+    .chip-btn {
+      border: 1.5px solid var(--border);
+      background: #F8FAFC;
+      color: var(--navy);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .chip-btn.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    /* Enlarged 4 Quick Message Buttons */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+    .quick-btn {
+      min-height: 56px;
+      padding: 10px 11px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: #F8FAFC;
+      color: #0F172A;
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.25;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      transition: all 0.14s;
+    }
+    .quick-btn:hover { border-color: #94A3B8; background: #FFFFFF; }
+    .quick-btn.active {
+      background: var(--blue-bg);
+      border-color: var(--blue);
+      color: #1E3A8A;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+    }
+
+    .text-inp {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 13px;
+      background: #FFFFFF;
+      color: #0F172A;
+      margin-bottom: 10px;
+    }
+    .text-inp:focus { outline: none; border-color: var(--blue); }
+
+    .specify-wrap { margin-bottom: 11px; }
+    .specify-wrap .text-inp { margin-bottom: 0; }
+    .specify-wrap.standby-mode {
+      background: var(--amber-bg);
+      border: 1.5px solid var(--amber-bd);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .specify-wrap.standby-mode .field-lbl { color: var(--amber-tx); }
+
+    /* Call Button (Greyed Out When Standby Gate Active) */
+    .call-btn {
+      width: 100%;
+      padding: 14px 15px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #059669, #047857);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.28);
+      transition: transform 0.12s, opacity 0.15s, background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .call-btn:active:not(:disabled) { transform: scale(0.98); }
+    .call-btn:disabled {
+      background: #CBD5E1;
+      color: #64748B;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    .gate-hint {
+      margin-top: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--amber-tx);
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-bd);
+      border-radius: 8px;
+      padding: 7px 10px;
+      text-align: center;
+    }
+
+    /* Live Call Tracker Banner (Clears silently 2.5s after Arrived) */
+    .tracker-card {
+      border-radius: 13px;
+      padding: 13px;
+      margin-bottom: 11px;
+      border: 1.5px solid var(--blue-bd);
+      background: var(--blue-bg);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .tracker-card.waiting { background: #FFFBEB; border-color: #FCD34D; }
+    .tracker-card.otw     { background: #EFF6FF; border-color: #93C5FD; }
+    .tracker-card.cover   { background: #EEF2FF; border-color: #818CF8; }
+    .tracker-card.arrived { background: #ECFDF5; border-color: #6EE7B7; }
+    .tracker-card.fading-out { opacity: 0; transform: translateY(-6px); }
+    .tracker-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+    .tracker-status { font-size: 13.5px; font-weight: 800; color: #0F172A; }
+    .tracker-sub { font-size: 12px; color: #334155; line-height: 1.45; }
+    .cancel-ping-btn {
+      margin-top: 9px;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--red-bd);
+      background: #FFFFFF;
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Trademark Footer */
+    .trademark-footer {
+      padding: 10px 14px 24px;
+      text-align: center;
+      margin-top: auto;
+    }
+    .trademark-inner {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid #E2E8F0;
+    }
+    .tm-cap {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #64748B;
+    }
+    .tm-name { font-size: 11px; font-weight: 800; color: var(--navy); }
+
+    /* Guide Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 80;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-card {
+      background: #FFFFFF;
+      border-radius: 15px;
+      max-width: 440px;
+      width: 100%;
+      padding: 16px;
+      box-shadow: 0 22px 46px rgba(0, 0, 0, 0.3);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+    .modal-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .modal-hdr h3 { margin: 0; font-size: 15.5px; color: var(--navy); }
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #F1F5F9;
+      color: #334155;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .guide-block {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+      font-size: 12.5px;
+      color: #334155;
+      line-height: 1.5;
+    }
+    .guide-block h4 {
+      margin: 0 0 5px;
+      font-size: 13px;
+      color: var(--navy);
+    }
+    .guide-block ul, .guide-block ol {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .guide-block li { margin-bottom: 4px; }
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255, 255, 255, 0.38);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--navy-dark);
+      color: #FFFFFF;
+      padding: 9px 15px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+      z-index: 100;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- OS-Style Pop & Ring Notification Banner -->
+    <div id="osPopBanner" class="os-pop-banner">
+      <div id="osPopIcon" class="os-pop-icon"></div>
+      <div class="os-pop-body">
+        <div class="os-pop-head">
+          <span>LLS - Porter HQE II Pager</span>
+          <span id="osPopTime">now</span>
+        </div>
+        <div id="osPopTitle" class="os-pop-title">Porter Update</div>
+        <div id="osPopMsg" class="os-pop-msg"></div>
+      </div>
+    </div>
+
+    <!-- Pull-to-Refresh Indicator -->
+    <div id="ptrWrap" class="ptr-wrap">
+      <div id="ptrPill" class="ptr-pill">
+        <span id="ptrIcon">↓</span>
+        <span id="ptrText">Pull down to refresh</span>
+      </div>
+    </div>
+
+    <!-- Sticky App Header + 3 Screen-Width Responsive Buttons -->
+    <div class="topbar-wrap">
+      <div class="topbar-main">
+        <div class="brand">
+          <div id="headerAppIcon" class="brand-icon"></div>
+          <div style="min-width:0; flex:1;">
+            <h1>LLS - Porter HQE II Pager</h1>
+            <div class="topbar-sub">
+              <span id="statusLed" class="status-led syncing"></span>
+              <span id="subRosterLbl">Live Roster Sync • Unit Porter HQE II</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Screen-Width Responsive Buttons: Pop & Ring | Guide | Language -->
+      <div class="topbar-util">
+        <button type="button" id="soundToggleBtn" class="top-btn sound-on" onclick="toggleSound()">
+          <span id="soundToggleLbl">🔔 Pop &amp; Ring</span>
+        </button>
+        <button type="button" id="guideTopBtn" class="top-btn" onclick="openGuideModal()">📖 Guide</button>
+        <button type="button" id="langTopBtn" class="top-btn lang" onclick="toggleLang()">🌐 BM</button>
+      </div>
+    </div>
+
+    <!-- Weekly Schedule Strip Right Below Header -->
+    <div class="week-strip-wrap">
+      <div class="week-strip-hdr">
+        <span id="weekRangeLbl">📅 Weekly Schedule</span>
+        <div class="week-legend">
+          <span class="leg-item"><span class="leg-dot porter"></span><span id="legPorterLbl">Porter</span></span>
+          <span class="leg-item"><span class="leg-dot cont"></span><span id="legContLbl">Contingency</span></span>
+        </div>
+      </div>
+      <div id="weekGrid" class="week-grid"></div>
+    </div>
+
+    <div class="wrap">
+      <!-- Connection / API Error Banner -->
+      <div id="errBanner" class="err-banner hidden"></div>
+
+      <!-- Live Tracker Banner (Appears while a call is active; clears silently 2.5s after Arrived) -->
+      <div id="trackerCard" class="tracker-card hidden"></div>
+
+      <!-- Card 1: Today's Linen Duty -->
+      <div class="card">
+        <div class="card-title">
+          <span id="dutyCardTitle">1. TODAY'S LINEN DUTY</span>
+          <span id="dutyDateBadge" class="pill pill-navy">Loading...</span>
+        </div>
+
+        <!-- Contingency Team Block (Shown on Contingency Team days) -->
+        <div id="contingencyBox" class="cont-box hidden"></div>
+
+        <!-- AM & PM Session Cards -->
+        <div id="dutyGrid" class="duty-grid"></div>
+      </div>
+
+      <!-- Card 2: Send Linen Call -->
+      <div class="card">
+        <div class="card-title">
+          <span id="sendCardTitle">2. SEND LINEN CALL</span>
+          <span id="activeTargetPill" class="pill pill-amber">Standby</span>
+        </div>
+
+        <label id="lblCaller" class="field-lbl">YOUR NAME (LLS STAFF)</label>
+        <div id="callerRow" class="chip-row"></div>
+        <div id="callerOtherWrap" class="hidden">
+          <input id="callerOtherInp" type="text" class="text-inp" placeholder="Type LLS staff name..." oninput="this.value=this.value.toUpperCase(); updateCallButtonState();">
+        </div>
+
+        <label id="lblQuickMsg" class="field-lbl">QUICK MESSAGE</label>
+        <div class="quick-grid">
+          <button type="button" id="qBtnReady" class="quick-btn active" onclick="selectQuickMsg('READY')">🧺 Linen Ready</button>
+          <button type="button" id="qBtnShort" class="quick-btn" onclick="selectQuickMsg('SHORTFALL')">⚠️ Shortfall</button>
+          <button type="button" id="qBtnStamp" class="quick-btn" onclick="selectQuickMsg('STAMP')">📋 Stamp on Missed/New CLI Form</button>
+          <button type="button" id="qBtnOther" class="quick-btn" onclick="selectQuickMsg('OTHER')">✏️ Other: (please specify)</button>
+        </div>
+
+        <!-- Specify Message Fill-In Tab (Shown ONLY when "Other" is tapped) -->
+        <div id="otherNoteWrap" class="specify-wrap hidden">
+          <label id="lblOtherNote" class="field-lbl">SPECIFY MESSAGE</label>
+          <input id="otherNoteInp" type="text" class="text-inp" placeholder="Type your message..." oninput="updateCallButtonState()">
+        </div>
+
+        <button type="button" id="callBtn" class="call-btn" onclick="sendLinenPing()">🔔 Call On-Duty Porter</button>
+        <div id="gateHint" class="gate-hint hidden"></div>
+      </div>
+    </div>
+
+    <!-- Creator Trademark -->
+    <div class="trademark-footer">
+      <div class="trademark-inner">
+        <span id="tmCap" class="tm-cap">Developed &amp; Maintained by</span>
+        <span class="tm-name">PPK George Chan, Unit Porter HQE II</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- User Guide Modal -->
+  <div id="guideModal" class="modal-bg hidden" onclick="if(event.target.id==='guideModal') closeModal('guideModal')">
+    <div class="modal-card">
+      <div class="modal-hdr">
+        <h3 id="guideModalTitle">📖 LLS - Porter HQE II Pager Guide</h3>
+        <button type="button" class="modal-close" onclick="closeModal('guideModal')" aria-label="Close">✕</button>
+      </div>
+      <div id="guideContent"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // =========================================================================
+    // LIVE BACKEND ENDPOINT (SHEET 1 TELEGRAM WEB APP /exec URL)
+    // =========================================================================
+    const PAGER_API_URL = "https://script.google.com/macros/s/AKfycbwZ_w4drX8EgZpiXtg0rgQMYS3KJtZ8vAZQERstzphL6IAIGxFkGkT-w6eCrAq6ZBhbKQ/exec";
+
+    const LLS_STAFF = ["SARA", "FREDO", "ELVEN", "DEANYSON"];
+    const KEY_LANG   = "lls_porter_pager_lang_v1";
+    const KEY_SOUND  = "lls_porter_pager_sound_v1";
+    const KEY_CALLER = "lls_porter_pager_caller_v1";
+
+    // =========================================================================
+    // CUSTOM LINEN & PAGER APP ICON SVG + DYNAMIC PNG ICON GENERATOR (iOS/AND)
+    // =========================================================================
+    function buildLinenPagerIconSvg() {
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="100%" height="100%">
+        <defs>
+          <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0F2942"/>
+            <stop offset="100%" stop-color="#071728"/>
+          </linearGradient>
+          <linearGradient id="scrGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#34D399"/>
+            <stop offset="100%" stop-color="#059669"/>
+          </linearGradient>
+        </defs>
+        <rect width="120" height="120" rx="26" fill="url(#bgGrad)"/>
+        <path d="M77 25 A16 16 0 0 1 95 43" fill="none" stroke="#38BDF8" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M79 14 A28 28 0 0 1 106 41" fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round" opacity="0.62"/>
+        <rect x="16" y="68" width="56" height="16" rx="6" fill="#CBD5E1"/>
+        <rect x="16" y="54" width="56" height="16" rx="6" fill="#E2E8F0"/>
+        <rect x="16" y="40" width="56" height="16" rx="6" fill="#FFFFFF"/>
+        <path d="M24 48 H64" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
+        <rect x="48" y="48" width="56" height="46" rx="12" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
+        <rect x="56" y="56" width="40" height="18" rx="4.5" fill="url(#scrGrad)"/>
+        <circle cx="65" cy="83" r="3.5" fill="#94A3B8"/>
+        <circle cx="76" cy="83" r="3.5" fill="#94A3B8"/>
+        <rect x="85" y="79.5" width="11" height="7" rx="3.5" fill="#38BDF8"/>
+      </svg>`;
+    }
+
+    function generateTouchIconPng() {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = 512;
+        canvas.height = 512;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(512 / 120, 512 / 120);
+
+        const rr = (x, y, w, h, r) => {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.arcTo(x + w, y, x + w, y + h, r);
+          ctx.arcTo(x + w, y + h, x, y + h, r);
+          ctx.arcTo(x, y + h, x, y, r);
+          ctx.arcTo(x, y, x + w, y, r);
+          ctx.closePath();
+        };
+
+        const bgGrad = ctx.createLinearGradient(0, 0, 120, 120);
+        bgGrad.addColorStop(0, "#0F2942");
+        bgGrad.addColorStop(1, "#071728");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 120, 120);
+
+        ctx.strokeStyle = "#38BDF8";
+        ctx.lineCap = "round";
+        ctx.lineWidth = 4.5;
+        ctx.beginPath();
+        ctx.arc(77, 43, 18, -Math.PI / 2, 0);
+        ctx.stroke();
+
+        ctx.globalAlpha = 0.62;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(79, 41, 27, -Math.PI / 2, 0);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        ctx.fillStyle = "#CBD5E1";
+        rr(16, 68, 56, 16, 6);
+        ctx.fill();
+        ctx.fillStyle = "#E2E8F0";
+        rr(16, 54, 56, 16, 6);
+        ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        rr(16, 40, 56, 16, 6);
+        ctx.fill();
+
+        ctx.strokeStyle = "#94A3B8";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(24, 48);
+        ctx.lineTo(64, 48);
+        ctx.stroke();
+
+        ctx.fillStyle = "#1E293B";
+        ctx.strokeStyle = "#94A3B8";
+        ctx.lineWidth = 3;
+        rr(48, 48, 56, 46, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        const scrGrad = ctx.createLinearGradient(0, 56, 0, 74);
+        scrGrad.addColorStop(0, "#34D399");
+        scrGrad.addColorStop(1, "#059669");
+        ctx.fillStyle = scrGrad;
+        rr(56, 56, 40, 18, 4.5);
+        ctx.fill();
+
+        ctx.fillStyle = "#94A3B8";
+        ctx.beginPath();
+        ctx.arc(65, 83, 3.5, 0, Math.PI * 2);
+        ctx.arc(76, 83, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#38BDF8";
+        rr(85, 79.5, 11, 7, 3.5);
+        ctx.fill();
+
+        const pngUrl = canvas.toDataURL("image/png");
+        const appleLink = document.getElementById("appleIconLink");
+        const favLink = document.getElementById("faviconLink");
+        if (appleLink) appleLink.href = pngUrl;
+        if (favLink) favLink.href = pngUrl;
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // BILINGUAL STRINGS (EN / BM)
+    // =========================================================================
+    const I18N = {
+      en: {
+        subRoster: "Live Roster Sync • Unit Porter HQE II",
+        soundOn: "🔔 Pop & Ring",
+        soundOff: "🔇 Muted",
+        guideBtn: "📖 Guide",
+        langBtn: "🌐 BM",
+        weekPrefix: "📅 Weekly Schedule",
+        legPorter: "Porter",
+        legCont: "Contingency",
+        todayTag: "Today",
+        ptrPull: "Pull down to refresh",
+        ptrRelease: "Release to refresh",
+        ptrRefreshing: "Refreshing roster...",
+        dutyCardTitle: "1. TODAY'S LINEN DUTY",
+        sendCardTitle: "2. SEND LINEN CALL",
+        contTitle: "🛡️ CONTINGENCY TEAM — LINEN VERIFICATION",
+        contCoveredBy: txt => `🔄 Covered by Unit Porter (${txt})`,
+        amSession: "☀️ AM SESSION",
+        pmSession: "🌤️ PM SESSION",
+        standbyName: "Standby On-Duty Porter",
+        standbyMeta: "Tap to select Standby",
+        standbySelectedMeta: "Selected • Tap again to unselect",
+        coveringBadge: "🔄 Covering",
+        mainBadge: "Main",
+        otBadge: "OT",
+        wbfBadge: "WBF",
+        stbyBadge: "Standby",
+        lblCaller: "YOUR NAME (LLS STAFF)",
+        otherStaff: "+ OTHERS",
+        lblQuickMsg: "QUICK MESSAGE",
+        qReady: "🧺 Linen Ready",
+        qShort: "⚠️ Shortfall",
+        qStamp: "📋 Stamp on Missed/New CLI Form",
+        qOther: "✏️ Other: (please specify)",
+        lblOtherNote: "SPECIFY MESSAGE",
+        lblOtherNoteStandby: "SPECIFY MESSAGE (CONTINGENCY STANDBY — REQUIRED)",
+        phOtherNote: "Type your message...",
+        phOtherNoteStandby: "Specify reason for standby porter...",
+        callBtnNamed: (ppkName, sess) => `🔔 Call ${ppkName} (${sess})`,
+        callBtnStandby: sess => sess ? `🔔 Call Standby Porter (${sess})` : "🔔 Call On-Duty Porter",
+        sendingBtn: "Sending Call...",
+        gateNeedSession: "Step 1: Select AM or PM Standby above, then tap Other: (please specify).",
+        gateNeedOther: "Step 2: Tap 'Other: (please specify)' to enter your note in Specify Message.",
+        gateNeedNote: "Step 3: Enter a note in Specify Message above to unlock calling.",
+        needCallerText: "Select or enter your LLS staff name first.",
+        needOtherText: "Please type your specified message first.",
+        tmCap: "Developed & Maintained by",
+        guideTitle: "📖 LLS - Porter HQE II Pager Guide",
+        trackerWaitTitle: "🟡 Call Sent — Waiting for Response",
+        trackerWaitSub: (target, msg, tm) => `Sent to ${target} • "${msg}" (${tm})`,
+        trackerFinTitle: name => `⏳ ${name} is Finishing a Task`,
+        trackerFinSub: tm => `Saw your call (${tm}) — heading to LLS right after, or another porter can cover.`,
+        trackerOtwTitle: name => `🚶 ${name} is On The Way`,
+        trackerOtwSub: tm => `Confirmed at ${tm} — heading to LLS now.`,
+        trackerCovTitle: name => `🔄 ${name} is Covering & On The Way`,
+        trackerCovSub: tm => `Stepped in to cover at ${tm} — heading to LLS now.`,
+        trackerArrTitle: name => `✅ ${name} Arrived at LLS`,
+        trackerArrSub: tm => `Confirmed arrival at ${tm}.`,
+        cancelBtn: "✕ Cancel Call",
+        coverBannerTitle: (ppkName, scopeLbl) => `🔄 ${ppkName} is covering ${scopeLbl} Linen Weighing`,
+        coverBannerMsg: "Emergency coverage updated by Unit Porter — ready to call.",
+        refreshedToast: "Roster refreshed",
+        guideHtml: `
+          <div class="guide-block">
+            <h4>1. How to Call a Linen Porter</h4>
+            <ol>
+              <li>Check today's <b>AM</b> or <b>PM</b> Linen Porter at the top.</li>
+              <li>Tap your name (<b>SARA / FREDO / ELVEN / DEANYSON</b>), choose a Quick Message, and tap <b>Call</b>.</li>
+              <li>Wait for the <b>Pop &amp; Ring</b> confirmation when the porter is on the way.</li>
+            </ol>
+          </div>
+          <div class="guide-block">
+            <h4>2. Contingency Team Days</h4>
+            <ul>
+              <li>On Contingency Team days, the respective hospital unit handles linen verification.</li>
+              <li>If a Standby Unit Porter is urgently needed, select <b>AM</b> or <b>PM Standby</b>, tap <b>Other: (please specify)</b>, and type the reason in <b>Specify Message</b> to unlock calling.</li>
+              <li>If a Unit Porter took over emergency coverage, their name appears automatically and calling unlocks immediately.</li>
+            </ul>
+          </div>
+          <div class="guide-block">
+            <h4>3. Add Shortcut to Phone Home Screen</h4>
+            <ul>
+              <li><b>iPhone (Safari):</b> Tap <b>Share (⬆️)</b> → <b>Add to Home Screen</b>.</li>
+              <li><b>Android (Chrome):</b> Tap <b>Menu (⋮)</b> → <b>Add to Home screen</b>.</li>
+              <li>Pull down from the top anytime to refresh the live roster.</li>
+            </ul>
+          </div>
+        `
+      },
+      bm: {
+        subRoster: "Jadual Langsung • Unit Porter HQE II",
+        soundOn: "🔔 Pop & Ring",
+        soundOff: "🔇 Senyap",
+        guideBtn: "📖 Panduan",
+        langBtn: "🌐 EN",
+        weekPrefix: "📅 Jadual Mingguan",
+        legPorter: "Porter",
+        legCont: "Kontingensi",
+        todayTag: "Hari Ini",
+        ptrPull: "Tarik ke bawah untuk segar",
+        ptrRelease: "Lepaskan untuk segar semula",
+        ptrRefreshing: "Menyegar jadual...",
+        dutyCardTitle: "1. TUGAS LINEN HARI INI",
+        sendCardTitle: "2. HANTAR PANGGILAN LINEN",
+        contTitle: "🛡️ PASUKAN KONTINGENSI — VERIFIKASI LINEN",
+        contCoveredBy: txt => `🔄 Diganti oleh Unit Porter (${txt})`,
+        amSession: "☀️ SESI AM",
+        pmSession: "🌤️ SESI PM",
+        standbyName: "Porter Standby Bertugas",
+        standbyMeta: "Tekan untuk pilih Standby",
+        standbySelectedMeta: "Dipilih • Tekan lagi untuk batal",
+        coveringBadge: "🔄 Mengganti",
+        mainBadge: "Utama",
+        otBadge: "OT",
+        wbfBadge: "WBF",
+        stbyBadge: "Standby",
+        lblCaller: "NAMA ANDA (STAF LLS)",
+        otherStaff: "+ LAIN-LAIN",
+        lblQuickMsg: "MESEJ PANTAS",
+        qReady: "🧺 Linen Sedia",
+        qShort: "⚠️ Shortfall (Kekurangan)",
+        qStamp: "📋 Cop Borang CLI Tertinggal/Baharu",
+        qOther: "✏️ Lain-lain: (sila nyatakan)",
+        lblOtherNote: "NYATAKAN MESEJ",
+        lblOtherNoteStandby: "NYATAKAN MESEJ (STANDBY KONTINGENSI — WAJIB)",
+        phOtherNote: "Taip mesej anda...",
+        phOtherNoteStandby: "Nyatakan sebab perlukan porter standby...",
+        callBtnNamed: (ppkName, sess) => `🔔 Panggil ${ppkName} (${sess})`,
+        callBtnStandby: sess => sess ? `🔔 Panggil Porter Standby (${sess})` : "🔔 Panggil Porter Bertugas",
+        sendingBtn: "Menghantar Panggilan...",
+        gateNeedSession: "Langkah 1: Pilih AM atau PM Standby di atas, kemudian tekan Lain-lain: (sila nyatakan).",
+        gateNeedOther: "Langkah 2: Tekan 'Lain-lain: (sila nyatakan)' untuk mengisi nota dalam Nyatakan Mesej.",
+        gateNeedNote: "Langkah 3: Masukkan nota dalam Nyatakan Mesej di atas untuk mengaktifkan panggilan.",
+        needCallerText: "Pilih atau masukkan nama staf LLS terlebih dahulu.",
+        needOtherText: "Sila nyatakan mesej anda terlebih dahulu.",
+        tmCap: "Dibangunkan & Diselenggara oleh",
+        guideTitle: "📖 Panduan LLS - Porter HQE II Pager",
+        trackerWaitTitle: "🟡 Panggilan Dihantar — Menunggu Maklum Balas",
+        trackerWaitSub: (target, msg, tm) => `Dihantar kepada ${target} • "${msg}" (${tm})`,
+        trackerFinTitle: name => `⏳ ${name} Sedang Menyiapkan Tugas`,
+        trackerFinSub: tm => `Melihat panggilan anda (${tm}) — akan ke LLS sebaik selesai, atau porter lain boleh ganti.`,
+        trackerOtwTitle: name => `🚶 ${name} Dalam Perjalanan`,
+        trackerOtwSub: tm => `Disahkan pada ${tm} — sedang menuju ke LLS.`,
+        trackerCovTitle: name => `🔄 ${name} Mengganti & Dalam Perjalanan`,
+        trackerCovSub: tm => `Mengambil alih pada ${tm} — sedang menuju ke LLS.`,
+        trackerArrTitle: name => `✅ ${name} Tiba di LLS`,
+        trackerArrSub: tm => `Ketibaan disahkan pada ${tm}.`,
+        cancelBtn: "✕ Batal Panggilan",
+        coverBannerTitle: (ppkName, scopeLbl) => `🔄 ${ppkName} mengganti Timbangan Linen ${scopeLbl}`,
+        coverBannerMsg: "Penggantian kecemasan dikemaskini oleh Unit Porter — sedia dipanggil.",
+        refreshedToast: "Jadual disegarkan",
+        guideHtml: `
+          <div class="guide-block">
+            <h4>1. Cara Memanggil Porter Linen</h4>
+            <ol>
+              <li>Semak Porter Linen <b>AM</b> atau <b>PM</b> hari ini di bahagian atas.</li>
+              <li>Tekan nama anda (<b>SARA / FREDO / ELVEN / DEANYSON</b>), pilih Mesej Pantas, dan tekan <b>Panggil</b>.</li>
+              <li>Tunggu notifikasi <b>Pop &amp; Ring</b> apabila porter dalam perjalanan.</li>
+            </ol>
+          </div>
+          <div class="guide-block">
+            <h4>2. Hari Pasukan Kontingensi</h4>
+            <ul>
+              <li>Pada hari Kontingensi, unit hospital berkenaan mengendalikan verifikasi linen.</li>
+              <li>Jika memerlukan Porter Standby segera, pilih <b>AM</b> atau <b>PM Standby</b>, tekan <b>Lain-lain: (sila nyatakan)</b>, dan isi sebab di ruangan <b>Nyatakan Mesej</b> untuk mengaktifkan butang panggil.</li>
+              <li>Jika Unit Porter telah mengambil alih penggantian kecemasan, nama porter akan terpapar secara automatik dan boleh dipanggil terus.</li>
+            </ul>
+          </div>
+          <div class="guide-block">
+            <h4>3. Tambah Pintasan ke Skrin Utama Telefon</h4>
+            <ul>
+              <li><b>iPhone (Safari):</b> Tekan <b>Kongsi (⬆️)</b> → <b>Tambah ke Skrin Utama</b>.</li>
+              <li><b>Android (Chrome):</b> Tekan <b>Menu (⋮)</b> → <b>Tambah ke skrin utama</b>.</li>
+              <li>Tarik ke bawah dari bahagian atas pada bila-bila masa untuk menyegar jadual.</li>
+            </ul>
+          </div>
+        `
+      }
+    };
+
+    // =========================================================================
+    // APP STATE
+    // =========================================================================
+    let lang = "en";
+    let soundEnabled = true;
+    let selectedCaller = "SARA";
+    try {
+      const savedL = localStorage.getItem(KEY_LANG);
+      if (savedL === "en" || savedL === "bm") lang = savedL;
+      const savedS = localStorage.getItem(KEY_SOUND);
+      if (savedS === "0") soundEnabled = false;
+      const savedC = localStorage.getItem(KEY_CALLER);
+      if (savedC && LLS_STAFF.includes(savedC)) selectedCaller = savedC;
+    } catch (e) {}
+
+    let weekDays = [];
+    let weekRangeText = "";
+    let selectedDayIdx = 0;
+    let selectedSession = "";
+    let otherCallerActive = false;
+    let selectedQuickMsg = "READY";
+    let sendingPing = false;
+
+    let activePing = null;
+    let lastNotifiedPingState = "";
+    let lastNotifiedCoverStamp = 0;
+
+    let pollTimer = null;
+    let arrivalFadeTimer = null;
+    let popHideTimer = null;
+    let toastTimer = null;
+    let audioCtx = null;
+    let ptrBusy = false;
+
+    // =========================================================================
+    // HELPERS & SOUND ENGINE
+    // =========================================================================
+    function t(k, ...a) {
+      const v = I18N[lang][k];
+      return typeof v === "function" ? v(...a) : (v ?? k);
+    }
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function formatPpkName(rawName) {
+      const clean = String(rawName || "").trim().toUpperCase();
+      if (!clean) return "";
+      return clean.startsWith("PPK ") ? clean : `PPK ${clean}`;
+    }
+
+    function nowTimeStr() {
+      const d = new Date();
+      let h = d.getHours();
+      const m = String(d.getMinutes()).padStart(2, "0");
+      const ap = h >= 12 ? "PM" : "AM";
+      h = h % 12 || 12;
+      return `${h}:${m} ${ap}`;
+    }
+
+    function setLed(state) {
+      const led = document.getElementById("statusLed");
+      led.className = "status-led" + (state === "syncing" ? " syncing" : (state === "error" ? " error" : ""));
+    }
+
+    function showError(msg) {
+      const el = document.getElementById("errBanner");
+      if (!msg) {
+        el.classList.add("hidden");
+        el.textContent = "";
+      } else {
+        el.textContent = "⚠️ " + msg;
+        el.classList.remove("hidden");
+      }
+    }
+
+    function getAudioContext() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playChime(kind) {
+      if (!soundEnabled) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      try {
+        const notes = kind === "ARRIVED"
+          ? [660, 880, 1175]
+          : (kind === "COVER" ? [587, 784, 988] : [784, 1046]);
+        const start = ctx.currentTime + 0.02;
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, start + idx * 0.11);
+          gain.gain.setValueAtTime(0.001, start + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.15, start + idx * 0.11 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + idx * 0.11 + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start + idx * 0.11);
+          osc.stop(start + idx * 0.11 + 0.24);
+        });
+      } catch (e) {}
+    }
+
+    function showPopNotification(title, msg, chimeKind) {
+      if (soundEnabled) {
+        playChime(chimeKind || "OTW");
+        try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
+      }
+      const banner = document.getElementById("osPopBanner");
+      document.getElementById("osPopTitle").textContent = title;
+      document.getElementById("osPopMsg").textContent = msg;
+      document.getElementById("osPopTime").textContent = nowTimeStr();
+      banner.classList.add("show");
+      clearTimeout(popHideTimer);
+      popHideTimer = setTimeout(() => banner.classList.remove("show"), 3800);
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      try { localStorage.setItem(KEY_SOUND, soundEnabled ? "1" : "0"); } catch (e) {}
+      if (soundEnabled) {
+        getAudioContext();
+        playChime("OTW");
+      }
+      updateSoundUi();
+    }
+
+    function updateSoundUi() {
+      const btn = document.getElementById("soundToggleBtn");
+      const lbl = document.getElementById("soundToggleLbl");
+      if (!btn || !lbl) return;
+      btn.classList.toggle("sound-on", soundEnabled);
+      btn.classList.toggle("sound-off", !soundEnabled);
+      lbl.textContent = soundEnabled ? t("soundOn") : t("soundOff");
+    }
+
+    // =========================================================================
+    // API TRANSPORT (NO PIN REQUIRED)
+    // =========================================================================
+    async function callPagerApi(action, extra) {
+      const res = await fetch(PAGER_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(Object.assign({ source: "LLS_PAGER", action }, extra || {}))
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return await res.json();
+    }
+
+    async function loadWeekRoster(keepCurrentDaySelection) {
+      setLed("syncing");
+      try {
+        const res = await callPagerApi("getWeekDuties", {});
+        if (!res || !res.ok) throw new Error((res && res.error) || "Could not read Roster sheet.");
+
+        showError("");
+        weekDays = Array.isArray(res.days) ? res.days : [];
+        weekRangeText = res.weekRangeLabel || res.tabName || "";
+
+        if (!keepCurrentDaySelection || selectedDayIdx >= weekDays.length) {
+          const todayIdx = weekDays.findIndex(d => d.isToday);
+          selectedDayIdx = todayIdx !== -1 ? todayIdx : 0;
+          autoPickDefaultSessionForDay(selectedDayIdx);
+        }
+
+        const todayDay = weekDays.find(d => d.isToday);
+        if (todayDay && todayDay.cov && todayDay.cov.updatedAtMs) {
+          if (lastNotifiedCoverStamp > 0 && todayDay.cov.updatedAtMs > lastNotifiedCoverStamp) {
+            triggerCoveragePop(todayDay.cov);
+          }
+          lastNotifiedCoverStamp = Math.max(lastNotifiedCoverStamp, Number(todayDay.cov.updatedAtMs));
+        }
+
+        if (res.activePing) {
+          applyIncomingPingUpdate(res.activePing, true);
+        }
+
+        setLed("ok");
+        renderWeekRangeLabel();
+        renderWeekStrip();
+        renderDutiesAndForm();
+        renderTracker();
+        scheduleNextPoll();
+      } catch (err) {
+        setLed("error");
+        showError(err.message || "Network error loading roster.");
+        scheduleNextPoll();
+      }
+    }
+
+    function autoPickDefaultSessionForDay(idx) {
+      const info = weekDays[idx];
+      if (!info) return;
+      const hasCont = Array.isArray(info.contingency) && info.contingency.length > 0;
+      if (hasCont && info.am.isStandby && info.pm.isStandby) {
+        selectedSession = "";
+        selectedQuickMsg = "READY";
+        syncQuickMsgButtons();
+      } else if (!info.am.isStandby && !info.pm.isStandby) {
+        selectedSession = (new Date().getHours() >= 13) ? "PM" : "AM";
+      } else if (!info.am.isStandby) {
+        selectedSession = "AM";
+      } else if (!info.pm.isStandby) {
+        selectedSession = "PM";
+      } else {
+        selectedSession = "";
+      }
+    }
+
+    function triggerCoveragePop(cov) {
+      if (!cov || !cov.lastActor) return;
+      showPopNotification(
+        t("coverBannerTitle", formatPpkName(cov.lastActor), cov.lastScopeLabel || "AM"),
+        t("coverBannerMsg"),
+        "COVER"
+      );
+    }
+
+    // =========================================================================
+    // LIVE POLLING FOR TELEGRAM RESPONSES & /linen COVERAGE UPDATES
+    // =========================================================================
+    function scheduleNextPoll() {
+      clearTimeout(pollTimer);
+      if (document.hidden) return;
+      const delayMs = (activePing && activePing.status !== "ARRIVED" && activePing.status !== "CANCELLED") ? 4000 : 25000;
+      pollTimer = setTimeout(pollLiveStatus, delayMs);
+    }
+
+    async function pollLiveStatus() {
+      if (document.hidden) return;
+      try {
+        const res = await callPagerApi("getPingStatus", { pingId: activePing ? activePing.pingId : "" });
+        if (res && res.ok) {
+          setLed("ok");
+          if (res.ping) {
+            applyIncomingPingUpdate(res.ping, false);
+          }
+          if (res.todayCoverage && res.todayCoverage.updatedAtMs) {
+            const stamp = Number(res.todayCoverage.updatedAtMs);
+            if (stamp > lastNotifiedCoverStamp) {
+              lastNotifiedCoverStamp = stamp;
+              triggerCoveragePop(res.todayCoverage);
+              await loadWeekRoster(true);
+              return;
+            }
+          }
+        }
+      } catch (e) {}
+      scheduleNextPoll();
+    }
+
+    function applyIncomingPingUpdate(nextPing, isInitialLoad) {
+      if (!nextPing) return;
+      const stateKey = `${nextPing.pingId}|${nextPing.status}|${nextPing.responder || ""}|${nextPing.respTime || ""}`;
+      const isChanged = (stateKey !== lastNotifiedPingState);
+      activePing = nextPing;
+      lastNotifiedPingState = stateKey;
+
+      renderTracker();
+
+      if (isChanged && !isInitialLoad) {
+        const ppkResp = formatPpkName(nextPing.responder);
+        if (nextPing.status === "OTW") {
+          showPopNotification(`🚶 ${ppkResp} is On The Way`, `Heading to LLS (${nextPing.respTime})`, "OTW");
+        } else if (nextPing.status === "FINISHING") {
+          showPopNotification(`⏳ ${ppkResp} is Finishing Task`, "Heading to LLS right after — or another porter can cover.", "OTW");
+        } else if (nextPing.status === "COVER") {
+          showPopNotification(`🔄 ${ppkResp} is Covering & On The Way`, `Stepped in at ${nextPing.respTime}`, "COVER");
+        } else if (nextPing.status === "ARRIVED") {
+          showPopNotification(`✅ ${ppkResp} Arrived at LLS`, `Confirmed at ${nextPing.respTime}`, "ARRIVED");
+        }
+      }
+
+      if (nextPing.status === "ARRIVED") {
+        clearTimeout(arrivalFadeTimer);
+        arrivalFadeTimer = setTimeout(() => {
+          const card = document.getElementById("trackerCard");
+          if (card) card.classList.add("fading-out");
+          setTimeout(() => {
+            if (activePing && activePing.status === "ARRIVED") {
+              activePing = null;
+              renderTracker();
+            }
+          }, 340);
+        }, 2500);
+      }
+    }
+
+    // =========================================================================
+    // RENDERERS (WEEK STRIP, DUTY CARDS, CALLER CHIPS, STANDBY GATE)
+    // =========================================================================
+    function renderWeekRangeLabel() {
+      document.getElementById("weekRangeLbl").textContent = weekRangeText
+        ? `${t("weekPrefix")} • ${weekRangeText}`
+        : t("weekPrefix");
+    }
+
+    function renderWeekStrip() {
+      const grid = document.getElementById("weekGrid");
+      if (!weekDays.length) {
+        grid.innerHTML = "";
+        return;
+      }
+      grid.innerHTML = weekDays.map((d, idx) => {
+        const hasPorter = !d.am.isStandby || !d.pm.isStandby;
+        const barColor = d.hasCover
+          ? "#3B82F6"
+          : (hasPorter ? "#10B981" : "#F59E0B");
+        const dLbl = lang === "bm" ? d.dayBm : d.dayShort;
+        return `
+          <button type="button" class="day-pill ${idx === selectedDayIdx ? "active" : ""} ${d.isToday ? "is-today" : ""}" onclick="selectDay(${idx})">
+            ${d.isToday ? `<span class="today-tag">${esc(t("todayTag"))}</span>` : ""}
+            <span class="d-name">${esc(dLbl)}</span>
+            <span class="d-num">${esc(d.dateNum)}</span>
+            <span class="d-ind"><span class="d-bar" style="background:${barColor};"></span></span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectDay(idx) {
+      if (idx < 0 || idx >= weekDays.length) return;
+      selectedDayIdx = idx;
+      autoPickDefaultSessionForDay(idx);
+      renderWeekStrip();
+      renderDutiesAndForm();
+    }
+
+    function selectSession(sess) {
+      const info = weekDays[selectedDayIdx];
+      if (!info) return;
+      const clickedDuty = (sess === "PM") ? info.pm : info.am;
+      const hasCont = Array.isArray(info.contingency) && info.contingency.length > 0;
+      if (hasCont && clickedDuty.isStandby && selectedSession === sess) {
+        selectedSession = "";
+      } else {
+        selectedSession = sess;
+      }
+      renderDutiesAndForm();
+      if (selectedSession && selectedQuickMsg === "OTHER" && !document.getElementById("otherNoteWrap").classList.contains("hidden")) {
+        const noteInp = document.getElementById("otherNoteInp");
+        if (noteInp) noteInp.focus();
+      }
+    }
+
+    function renderDutiesAndForm() {
+      const info = weekDays[selectedDayIdx];
+      if (!info) return;
+
+      const dLbl = lang === "bm" ? info.dayBm : info.dayShort;
+      document.getElementById("dutyDateBadge").textContent = `${dLbl}, ${info.dmy}`;
+
+      const contBox = document.getElementById("contingencyBox");
+      const hasCont = Array.isArray(info.contingency) && info.contingency.length > 0;
+      if (hasCont) {
+        const covParts = [];
+        if (info.cov && info.cov.am) covParts.push(`AM: ${formatPpkName(info.cov.am)}`);
+        if (info.cov && info.cov.pm) covParts.push(`PM: ${formatPpkName(info.cov.pm)}`);
+        contBox.innerHTML = `
+          <div class="cont-hdr">
+            <span class="cont-title">${esc(t("contTitle"))}</span>
+          </div>
+          ${info.contingency.map(m => `
+            <div class="cont-member">
+              <div>
+                <div class="cont-name">${esc(formatPpkName(m.name))}</div>
+                <div class="cont-unit">${esc(m.unit)}</div>
+              </div>
+              <span class="cont-shift">${esc(m.shift)}</span>
+            </div>
+          `).join("")}
+          ${covParts.length > 0 ? `<div class="cont-cover-banner">${esc(t("contCoveredBy", covParts.join(" • ")))}</div>` : ""}
+        `;
+        contBox.classList.remove("hidden");
+      } else {
+        contBox.classList.add("hidden");
+        contBox.innerHTML = "";
+      }
+
+      const renderCard = (sess, duty) => {
+        const isSel = (selectedSession === sess);
+        let badgeCls = "stby", badgeTxt = t("stbyBadge");
+        if (duty.isCover) { badgeCls = "cov"; badgeTxt = t("coveringBadge"); }
+        else if (!duty.isStandby) {
+          if (duty.source === "OT") { badgeCls = "ot"; badgeTxt = t("otBadge"); }
+          else if (duty.source === "WBF") { badgeCls = "main"; badgeTxt = t("wbfBadge"); }
+          else { badgeCls = "main"; badgeTxt = t("mainBadge"); }
+        }
+
+        const displayName = duty.isStandby ? t("standbyName") : formatPpkName(duty.name);
+        const isContStandby = hasCont && duty.isStandby;
+        const metaTxt = duty.isStandby
+          ? (isContStandby && isSel ? t("standbySelectedMeta") : t("standbyMeta"))
+          : (duty.isCover ? "Unit Porter HQE II" : `Shift: ${duty.shift}`);
+
+        return `
+          <button type="button" class="duty-card ${isSel ? "selected" : ""} ${duty.isStandby ? "is-standby" : ""} ${duty.isCover ? "is-cover" : ""}" onclick="selectSession('${sess}')">
+            <div class="duty-sess">
+              <span>${esc(sess === "AM" ? t("amSession") : t("pmSession"))}</span>
+              <span class="duty-badge ${badgeCls}">${esc(badgeTxt)}</span>
+            </div>
+            <div class="duty-name">${esc(displayName)}</div>
+            <div class="duty-meta">${esc(metaTxt)}</div>
+          </button>
+        `;
+      };
+
+      document.getElementById("dutyGrid").innerHTML =
+        renderCard("AM", info.am) + renderCard("PM", info.pm);
+
+      updateCallButtonState();
+    }
+
+    function renderCallerChips() {
+      const row = document.getElementById("callerRow");
+      row.innerHTML = LLS_STAFF.map(name => `
+        <button type="button" class="chip-btn ${!otherCallerActive && selectedCaller === name ? "active" : ""}" onclick="toggleCaller('${name}')">${esc(name)}</button>
+      `).join("") + `
+        <button type="button" class="chip-btn ${otherCallerActive ? "active" : ""}" onclick="toggleOtherCaller()">${esc(t("otherStaff"))}</button>
+      `;
+      document.getElementById("callerOtherWrap").classList.toggle("hidden", !otherCallerActive);
+    }
+
+    function toggleCaller(name) {
+      selectedCaller = name;
+      otherCallerActive = false;
+      try { localStorage.setItem(KEY_CALLER, name); } catch (e) {}
+      renderCallerChips();
+      updateCallButtonState();
+    }
+
+    function toggleOtherCaller() {
+      otherCallerActive = !otherCallerActive;
+      renderCallerChips();
+      if (otherCallerActive) {
+        const inp = document.getElementById("callerOtherInp");
+        if (inp) inp.focus();
+      }
+      updateCallButtonState();
+    }
+
+    function getActiveCallerName() {
+      if (otherCallerActive) {
+        return String(document.getElementById("callerOtherInp").value || "").trim().toUpperCase();
+      }
+      return selectedCaller;
+    }
+
+    function syncQuickMsgButtons() {
+      document.getElementById("qBtnReady").classList.toggle("active", selectedQuickMsg === "READY");
+      document.getElementById("qBtnShort").classList.toggle("active", selectedQuickMsg === "SHORTFALL");
+      document.getElementById("qBtnStamp").classList.toggle("active", selectedQuickMsg === "STAMP");
+      document.getElementById("qBtnOther").classList.toggle("active", selectedQuickMsg === "OTHER");
+    }
+
+    function selectQuickMsg(key) {
+      selectedQuickMsg = key;
+      syncQuickMsgButtons();
+      updateCallButtonState();
+      if (key === "OTHER" && !document.getElementById("otherNoteWrap").classList.contains("hidden")) {
+        const inp = document.getElementById("otherNoteInp");
+        if (inp) inp.focus();
+      }
+    }
+
+    function getActiveQuickMsgText() {
+      if (selectedQuickMsg === "READY") return "Linen Ready";
+      if (selectedQuickMsg === "SHORTFALL") return "Shortfall";
+      if (selectedQuickMsg === "STAMP") return "Stamp on Missed/New CLI Form";
+      return String(document.getElementById("otherNoteInp").value || "").trim();
+    }
+
+    function updateCallButtonState() {
+      const info = weekDays[selectedDayIdx];
+      const callBtn = document.getElementById("callBtn");
+      const gateHint = document.getElementById("gateHint");
+      const targetPill = document.getElementById("activeTargetPill");
+      const specifyWrap = document.getElementById("otherNoteWrap");
+      const specifyLbl = document.getElementById("lblOtherNote");
+      const specifyInp = document.getElementById("otherNoteInp");
+
+      if (!info) {
+        callBtn.disabled = true;
+        return;
+      }
+
+      const hasCont = Array.isArray(info.contingency) && info.contingency.length > 0;
+      const activeDuty = selectedSession === "PM" ? info.pm : (selectedSession === "AM" ? info.am : null);
+      const isStandbyGate = hasCont && (!activeDuty || activeDuty.isStandby);
+      const isContOtherOpen = isStandbyGate && Boolean(selectedSession) && (selectedQuickMsg === "OTHER");
+
+      const showSpecify = isStandbyGate ? isContOtherOpen : (selectedQuickMsg === "OTHER");
+      specifyWrap.classList.toggle("hidden", !showSpecify);
+      specifyWrap.classList.toggle("standby-mode", isContOtherOpen);
+      specifyLbl.textContent = isContOtherOpen ? t("lblOtherNoteStandby") : t("lblOtherNote");
+      specifyInp.placeholder = isContOtherOpen ? t("phOtherNoteStandby") : t("phOtherNote");
+
+      const callerVal = getActiveCallerName();
+      const otherVal = String(specifyInp.value || "").trim();
+
+      let disabled = sendingPing;
+      let hintMsg = "";
+
+      if (isStandbyGate) {
+        targetPill.className = "pill pill-amber";
+        targetPill.textContent = selectedSession ? `${selectedSession} Standby` : "Standby";
+        if (!sendingPing) callBtn.textContent = t("callBtnStandby", selectedSession);
+
+        if (!selectedSession) {
+          disabled = true;
+          hintMsg = t("gateNeedSession");
+        } else if (selectedQuickMsg !== "OTHER") {
+          disabled = true;
+          hintMsg = t("gateNeedOther");
+        } else if (!otherVal) {
+          disabled = true;
+          hintMsg = t("gateNeedNote");
+        }
+      } else {
+        const effSess = selectedSession || (!info.am.isStandby ? "AM" : "PM");
+        const effDuty = effSess === "PM" ? info.pm : info.am;
+        targetPill.className = effDuty.isCover ? "pill pill-blue" : "pill pill-green";
+        targetPill.textContent = effDuty.isStandby
+          ? `${effSess} Standby`
+          : `${effSess} • ${formatPpkName(effDuty.name)}`;
+        if (!sendingPing) {
+          callBtn.textContent = effDuty.isStandby
+            ? t("callBtnStandby", effSess)
+            : t("callBtnNamed", formatPpkName(effDuty.name), effSess);
+        }
+      }
+
+      if (!disabled && !callerVal) {
+        disabled = true;
+        hintMsg = t("needCallerText");
+      } else if (!disabled && selectedQuickMsg === "OTHER" && !otherVal) {
+        disabled = true;
+        hintMsg = t("needOtherText");
+      }
+
+      callBtn.disabled = disabled;
+      gateHint.textContent = hintMsg;
+      gateHint.classList.toggle("hidden", !hintMsg);
+    }
+
+    // =========================================================================
+    // SEND & CANCEL LIVE CALLS
+    // =========================================================================
+    async function sendLinenPing() {
+      if (sendingPing) return;
+      getAudioContext();
+
+      const info = weekDays[selectedDayIdx];
+      if (!info) return;
+      const sess = selectedSession || (!info.am.isStandby ? "AM" : "PM");
+      if (!sess) return;
+
+      const duty = sess === "PM" ? info.pm : info.am;
+      const caller = getActiveCallerName();
+      if (!caller) return;
+
+      const hasCont = Array.isArray(info.contingency) && info.contingency.length > 0;
+      const isStandbyGate = hasCont && duty.isStandby;
+      const specNote = String(document.getElementById("otherNoteInp").value || "").trim();
+      if (isStandbyGate && (selectedQuickMsg !== "OTHER" || !specNote)) return;
+
+      const finalMsg = (selectedQuickMsg === "OTHER") ? specNote : getActiveQuickMsgText();
+      if (!finalMsg) return;
+
+      sendingPing = true;
+      const btn = document.getElementById("callBtn");
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span> ${esc(t("sendingBtn"))}`;
+      setLed("syncing");
+      showError("");
+
+      try {
+        const res = await callPagerApi("sendPing", {
+          caller,
+          session: sess,
+          targetPorter: duty.isStandby ? "STANDBY" : duty.name,
+          message: finalMsg
+        });
+
+        if (!res || !res.ok || !res.ping) {
+          throw new Error((res && res.error) || "Could not send call.");
+        }
+
+        document.getElementById("otherNoteInp").value = "";
+        applyIncomingPingUpdate(res.ping, true);
+        setLed("ok");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        scheduleNextPoll();
+      } catch (err) {
+        setLed("error");
+        showError(err.message || "Failed to send call.");
+      } finally {
+        sendingPing = false;
+        updateCallButtonState();
+      }
+    }
+
+    async function cancelActivePing() {
+      if (!activePing) return;
+      const pingId = activePing.pingId;
+      clearTimeout(arrivalFadeTimer);
+      setLed("syncing");
+      try {
+        await callPagerApi("cancelPing", { pingId });
+      } catch (e) {}
+      activePing = null;
+      lastNotifiedPingState = "";
+      renderTracker();
+      setLed("ok");
+      scheduleNextPoll();
+    }
+
+    function renderTracker() {
+      const el = document.getElementById("trackerCard");
+      if (!activePing || activePing.status === "CANCELLED") {
+        el.classList.add("hidden");
+        el.classList.remove("fading-out");
+        el.innerHTML = "";
+        return;
+      }
+
+      const p = activePing;
+      el.classList.remove("hidden", "waiting", "otw", "cover", "arrived", "fading-out");
+
+      const targetDisp = (!p.targetPorter || p.targetPorter === "STANDBY")
+        ? t("standbyName")
+        : formatPpkName(p.targetPorter);
+      const respPpk = formatPpkName(p.responder);
+
+      let cls = "waiting", titleTxt = "", subTxt = "", showCancel = false;
+      if (p.status === "WAITING") {
+        cls = "waiting";
+        titleTxt = t("trackerWaitTitle");
+        subTxt = t("trackerWaitSub", targetDisp, p.message, p.timeStr);
+        showCancel = true;
+      } else if (p.status === "FINISHING") {
+        cls = "waiting";
+        titleTxt = t("trackerFinTitle", respPpk);
+        subTxt = t("trackerFinSub", p.respTime);
+        showCancel = true;
+      } else if (p.status === "OTW") {
+        cls = "otw";
+        titleTxt = t("trackerOtwTitle", respPpk);
+        subTxt = t("trackerOtwSub", p.respTime);
+      } else if (p.status === "COVER") {
+        cls = "cover";
+        titleTxt = t("trackerCovTitle", respPpk);
+        subTxt = t("trackerCovSub", p.respTime);
+      } else if (p.status === "ARRIVED") {
+        cls = "arrived";
+        titleTxt = t("trackerArrTitle", respPpk);
+        subTxt = t("trackerArrSub", p.respTime);
+      }
+
+      el.classList.add(cls);
+      el.innerHTML = `
+        <div class="tracker-top">
+          <span class="tracker-status">${esc(titleTxt)}</span>
+          <span class="pill pill-navy">${esc(p.session)}</span>
+        </div>
+        <div class="tracker-sub">${esc(subTxt)}</div>
+        ${showCancel ? `<button type="button" class="cancel-ping-btn" onclick="cancelActivePing()">${esc(t("cancelBtn"))}</button>` : ""}
+      `;
+    }
+
+    // =========================================================================
+    // PULL-DOWN-TO-REFRESH (TOUCH GESTURE)
+    // =========================================================================
+    async function triggerPullToRefresh() {
+      if (ptrBusy) return;
+      ptrBusy = true;
+      const wrap = document.getElementById("ptrWrap");
+      const pill = document.getElementById("ptrPill");
+      const text = document.getElementById("ptrText");
+
+      wrap.style.height = "46px";
+      pill.classList.add("ready");
+      text.textContent = t("ptrRefreshing");
+
+      await loadWeekRoster(true);
+
+      wrap.style.height = "0px";
+      pill.classList.remove("ready");
+      text.textContent = t("ptrPull");
+      ptrBusy = false;
+      showToast(t("refreshedToast"));
+    }
+
+    (function initPullToRefresh() {
+      const wrap = document.getElementById("ptrWrap");
+      const pill = document.getElementById("ptrPill");
+      const text = document.getElementById("ptrText");
+      let startY = null, pulling = false, dist = 0;
+
+      const isAnyModalOpen = () => Boolean(document.querySelector(".modal-bg:not(.hidden)"));
+      const onStart = (y, target) => {
+        if (ptrBusy || window.scrollY > 0 || isAnyModalOpen() || (target && ["INPUT", "SELECT", "BUTTON", "TEXTAREA"].includes(target.tagName))) return;
+        startY = y;
+        pulling = true;
+        dist = 0;
+      };
+      const onMove = y => {
+        if (!pulling || startY === null) return;
+        dist = Math.max(0, Math.min(72, (y - startY) * 0.55));
+        if (dist > 4) {
+          wrap.style.height = dist + "px";
+          pill.classList.toggle("ready", dist >= 46);
+          text.textContent = dist >= 46 ? t("ptrRelease") : t("ptrPull");
+        }
+      };
+      const onEnd = () => {
+        if (!pulling) return;
+        pulling = false;
+        startY = null;
+        if (dist >= 46) triggerPullToRefresh();
+        else {
+          wrap.style.height = "0px";
+          pill.classList.remove("ready");
+          text.textContent = t("ptrPull");
+        }
+        dist = 0;
+      };
+
+      window.addEventListener("touchstart", e => onStart(e.touches[0].clientY, e.target), { passive: true });
+      window.addEventListener("touchmove", e => onMove(e.touches[0].clientY), { passive: true });
+      window.addEventListener("touchend", onEnd);
+    })();
+
+    // =========================================================================
+    // LANGUAGE, GUIDE MODAL, TOAST & INIT
+    // =========================================================================
+    function toggleLang() {
+      lang = (lang === "en") ? "bm" : "en";
+      try { localStorage.setItem(KEY_LANG, lang); } catch (e) {}
+      applyLang();
+      showToast(lang === "bm" ? "Bahasa Melayu" : "English");
+    }
+
+    function applyLang() {
+      document.getElementById("subRosterLbl").textContent = t("subRoster");
+      document.getElementById("guideTopBtn").textContent = t("guideBtn");
+      document.getElementById("langTopBtn").textContent = t("langBtn");
+      document.getElementById("legPorterLbl").textContent = t("legPorter");
+      document.getElementById("legContLbl").textContent = t("legCont");
+      document.getElementById("ptrText").textContent = t("ptrPull");
+      document.getElementById("dutyCardTitle").textContent = t("dutyCardTitle");
+      document.getElementById("sendCardTitle").textContent = t("sendCardTitle");
+      document.getElementById("lblCaller").textContent = t("lblCaller");
+      document.getElementById("lblQuickMsg").textContent = t("lblQuickMsg");
+      document.getElementById("qBtnReady").textContent = t("qReady");
+      document.getElementById("qBtnShort").textContent = t("qShort");
+      document.getElementById("qBtnStamp").textContent = t("qStamp");
+      document.getElementById("qBtnOther").textContent = t("qOther");
+      document.getElementById("tmCap").textContent = t("tmCap");
+      document.getElementById("guideModalTitle").textContent = t("guideTitle");
+
+      updateSoundUi();
+      renderWeekRangeLabel();
+      renderWeekStrip();
+      renderCallerChips();
+      renderDutiesAndForm();
+      renderTracker();
+
+      if (!document.getElementById("guideModal").classList.contains("hidden")) {
+        document.getElementById("guideContent").innerHTML = t("guideHtml");
+      }
+    }
+
+    function openGuideModal() {
+      document.getElementById("guideModalTitle").textContent = t("guideTitle");
+      document.getElementById("guideContent").innerHTML = t("guideHtml");
+      document.getElementById("guideModal").classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("hidden");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        loadWeekRoster(true);
+      } else {
+        clearTimeout(pollTimer);
+      }
+    });
+
+    (function initApp() {
+      const svg = buildLinenPagerIconSvg();
+      document.getElementById("headerAppIcon").innerHTML = svg;
+      document.getElementById("osPopIcon").innerHTML = svg;
+      generateTouchIconPng();
+
+      applyLang();
+      loadWeekRoster(false);
+
+      if ("serviceWorker" in navigator) {
+        const hadController = Boolean(navigator.serviceWorker.controller);
+        let refreshingSw = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (hadController && !refreshingSw) {
+            refreshingSw = true;
+            window.location.reload();
+          }
+        });
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>
