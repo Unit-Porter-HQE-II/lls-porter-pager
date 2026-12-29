@@ -572,6 +572,8 @@
     }
     .duty-card:hover:not(:disabled) { border-color: #94A3B8; background: #FFFFFF; }
     .duty-card:disabled { cursor: default; opacity: 0.78; }
+    .duty-card.preview-only { cursor: default; opacity: 1; }
+    .duty-card.preview-only:hover { border-color: #E2E8F0; background: #F8FAFC; }
     .duty-card.selected {
       border-color: var(--green);
       background: var(--green-bg);
@@ -1021,6 +1023,14 @@
       padding: 10px;
       margin: 10px 0;
     }
+    .hist-photo-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .hist-photo-hdr .field-lbl { margin-bottom: 0; }
     .photo-pick-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -1028,6 +1038,7 @@
       margin-bottom: 4px;
     }
     .photo-pick-btn {
+      display: block;
       position: relative;
       overflow: hidden;
       border: 1.5px dashed #94A3B8;
@@ -1047,6 +1058,7 @@
       cursor: pointer;
       width: 100%;
       height: 100%;
+      z-index: 2;
     }
     .hist-thumb-row {
       display: flex;
@@ -1682,16 +1694,19 @@
             <!-- Missed Stamp Form (Attach Photo + Details + Send) -->
             <div id="histReportForm" class="hidden">
               <div class="hist-photo-card">
-                <label id="lblHistPhoto" class="field-lbl">ATTACH PHOTO TO SPECIFY PROBLEM</label>
+                <div class="hist-photo-hdr">
+                  <label id="lblHistPhoto" class="field-lbl">ATTACH PHOTO TO SPECIFY PROBLEM</label>
+                  <span id="histPhotoStatusPill" class="pill pill-red">Required</span>
+                </div>
                 <div class="photo-pick-row">
-                  <div class="photo-pick-btn">
+                  <label class="photo-pick-btn">
                     📸 <span id="lblHistCam">Take Photo</span>
                     <input type="file" accept="image/*" capture="environment" onchange="handleHistPhotoUpload(this)">
-                  </div>
-                  <div class="photo-pick-btn">
+                  </label>
+                  <label class="photo-pick-btn">
                     🖼️ <span id="lblHistGal">From Gallery</span>
                     <input type="file" accept="image/*" multiple onchange="handleHistPhotoUpload(this)">
-                  </div>
+                  </label>
                 </div>
                 <div id="histThumbRow" class="hist-thumb-row"></div>
               </div>
@@ -1987,9 +2002,12 @@
         histReportBtnOff: "⚠️ Report Missed Stamp on This Date",
         histReportBtnOn: "✕ Cancel Missed Stamp Report",
         histSelectPorter: "Tap an AM or PM Porter above to select who missed the stamp.",
+        histPhotoReqBadge: n => n > 0 ? `✅ ${n} Attached` : "Required",
+        histPhotoAddedToast: n => `📷 ${n} photo${n > 1 ? "s" : ""} attached`,
+        histPhotoErrToast: "⚠️ Could not load selected photo.",
         histTapToSelect: "Tap to select for Missed Stamp",
         histSelectedTap: "Selected • Tap again to unselect",
-        histOffToday: (code, next) => `🟡 Off Today (${code}) • Next: ${next}`,
+        histOffToday: (code, next) => `🟡 Off Today (${code}) • Next Available: ${next}`,
         histPersonalOnly: "Personal signature required",
         histLblPhoto: "ATTACH PHOTO TO SPECIFY PROBLEM",
         histCam: "Take Photo",
@@ -2157,9 +2175,12 @@
         histReportBtnOff: "⚠️ Lapor Cop Tertinggal pada Tarikh Ini",
         histReportBtnOn: "✕ Batal Laporan Cop Tertinggal",
         histSelectPorter: "Tekan Porter AM atau PM di atas untuk pilih porter terlibat.",
+        histPhotoReqBadge: n => n > 0 ? `✅ ${n} Dilampir` : "Wajib",
+        histPhotoAddedToast: n => `📷 ${n} gambar dilampirkan`,
+        histPhotoErrToast: "⚠️ Gagal memuatkan gambar yang dipilih.",
         histTapToSelect: "Tekan untuk pilih Cop Tertinggal",
         histSelectedTap: "Dipilih • Tekan lagi untuk batal",
-        histOffToday: (code, next) => `🟡 Cuti Hari Ini (${code}) • Syif Seterusnya: ${next}`,
+        histOffToday: (code, next) => `🟡 Cuti Hari Ini (${code}) • Sedia Seterusnya: ${next}`,
         histPersonalOnly: "Perlu tandatangan sendiri",
         histLblPhoto: "LAMPIRKAN GAMBAR UNTUK NYATAKAN MASALAH",
         histCam: "Ambil Gambar",
@@ -2512,6 +2533,11 @@
     function autoPickDefaultSessionForDay(idx) {
       const info = weekDays[idx];
       if (!info) return;
+      const refToday = todayIsoGlobal || localTodayIso();
+      if (info.isUpcoming || (info.iso && info.iso > refToday)) {
+        selectedSession = "";
+        return;
+      }
       const hasCont = Array.isArray(info.contingency) && info.contingency.length > 0;
       if (hasCont && info.am.isStandby && info.pm.isStandby) {
         selectedSession = "";
@@ -2672,7 +2698,8 @@
 
     function selectSession(sess) {
       const info = weekDays[selectedDayIdx];
-      if (!info) return;
+      const refToday = todayIsoGlobal || localTodayIso();
+      if (!info || info.isUpcoming || (info.iso && info.iso > refToday)) return;
       const clickedDuty = (sess === "PM") ? info.pm : info.am;
       const hasCont = Array.isArray(info.contingency) && info.contingency.length > 0;
       if (hasCont && clickedDuty.isStandby && selectedSession === sess) {
@@ -2690,6 +2717,9 @@
     function renderDutiesAndForm() {
       const info = weekDays[selectedDayIdx];
       if (!info) return;
+
+      const refToday = todayIsoGlobal || localTodayIso();
+      const isUpcomingDay = Boolean(info.isUpcoming || (info.iso && info.iso > refToday));
 
       const dLbl = lang === "bm" ? info.dayBm : info.dayShort;
       document.getElementById("dutyDateBadge").textContent = `${dLbl}, ${info.dmy}`;
@@ -2722,7 +2752,7 @@
       }
 
       const renderCard = (sess, duty) => {
-        const isSel = (selectedSession === sess);
+        const isSel = !isUpcomingDay && (selectedSession === sess);
         let badgeCls = "stby", badgeTxt = t("stbyBadge");
         if (duty.isCover) { badgeCls = "cov"; badgeTxt = t("coveringBadge"); }
         else if (!duty.isStandby) {
@@ -2734,11 +2764,11 @@
         const displayName = duty.isStandby ? t("standbyName") : formatPpkName(duty.name);
         const isContStandby = hasCont && duty.isStandby;
         const metaTxt = duty.isStandby
-          ? (isContStandby && isSel ? t("standbySelectedMeta") : t("standbyMeta"))
+          ? (isUpcomingDay ? "Standby Unit Porter" : (isContStandby && isSel ? t("standbySelectedMeta") : t("standbyMeta")))
           : (duty.isCover ? "Unit Porter HQE II" : `Shift: ${duty.shift}`);
 
         return `
-          <button type="button" class="duty-card ${isSel ? "selected" : ""} ${duty.isStandby ? "is-standby" : ""} ${duty.isCover ? "is-cover" : ""}" onclick="selectSession('${sess}')">
+          <button type="button" class="duty-card ${isUpcomingDay ? "preview-only" : ""} ${isSel ? "selected" : ""} ${duty.isStandby ? "is-standby" : ""} ${duty.isCover ? "is-cover" : ""}" onclick="selectSession('${sess}')">
             <div class="duty-sess">
               <span>${esc(sess === "AM" ? t("amSession") : t("pmSession"))}</span>
               <span class="duty-badge ${badgeCls}">${esc(badgeTxt)}</span>
@@ -3417,199 +3447,34 @@
         document.getElementById("lblHistNote").textContent = t("histLblNote");
         document.getElementById("histNoteInp").placeholder = t("histPhNote");
         document.getElementById("histSendBtn").textContent = t("histSendBtn");
-        document.getElementById("histSendBtn").disabled = !histSelectedSess || sendingMissedStamp;
-
-        const hintEl = document.getElementById("histGateHint");
-        hintEl.textContent = t("histSelectPorter");
-        hintEl.classList.toggle("hidden", Boolean(histSelectedSess));
         renderHistThumbs();
+        updateHistSendState();
       }
 
       renderSelectedDayLog();
     }
 
-    function setLogFilter(key) {
-      logFilterKey = key;
-      renderSelectedDayLog();
-    }
+    function updateHistSendState() {
+      const sendBtn = document.getElementById("histSendBtn");
+      const hintEl = document.getElementById("histGateHint");
+      const pillEl = document.getElementById("histPhotoStatusPill");
 
-    function buildLogItemHtml(entry) {
-      const whoName = entry.responder
-        ? formatPpkName(entry.responder)
-        : (!entry.targetPorter || entry.targetPorter === "STANDBY" ? t("standbyName") : formatPpkName(entry.targetPorter));
-
-      let itemCls = "";
-      let pillCls = "pill-amber";
-      let statLbl = t("logStatPending");
-
-      if (entry.status === "FINISHING") {
-        pillCls = "pill-amber"; statLbl = t("logStatFinishing");
-      } else if (entry.status === "OTW") {
-        pillCls = "pill-blue"; statLbl = t("logStatOtw");
-      } else if (entry.status === "COVER") {
-        pillCls = "pill-blue"; statLbl = t("logStatCover");
-      } else if (entry.status === "SCHEDULED") {
-        itemCls = "is-scheduled"; pillCls = "pill-blue"; statLbl = t("logStatScheduled");
-      } else if (entry.status === "ARRIVED") {
-        itemCls = "is-done";
-        pillCls = "pill-green";
-        statLbl = (entry.kind === "MISSED_STAMP") ? t("logStatStamped") : t("logStatArrived");
-      } else if (entry.status === "CANCELLED") {
-        itemCls = "is-cancelled";
-        pillCls = "pill-slate";
-        statLbl = t("logStatCancelled");
-      } else if (entry.kind === "MISSED_STAMP") {
-        itemCls = "is-missed";
-        pillCls = "pill-red";
-        statLbl = t("logStatPending");
+      if (pillEl) {
+        pillEl.className = histPhotos.length > 0 ? "pill pill-green" : "pill pill-red";
+        pillEl.textContent = t("histPhotoReqBadge", histPhotos.length);
       }
+      if (!sendBtn || !hintEl) return;
 
-      let displayMsg = entry.message || "";
-      if (entry.kind === "MISSED_STAMP") {
-        const refDate = entry.refDmy || entry.dateDmy || "";
-        if (entry.status === "CANCELLED") {
-          displayMsg = t("logCancelledStampMsg", refDate, entry.session, entry.noteText || "");
-        } else if (entry.status === "ARRIVED") {
-          displayMsg = t("logStampedStampMsg", refDate, entry.session, entry.noteText || "");
-        } else if (entry.status === "SCHEDULED") {
-          displayMsg = t("logScheduledStampMsg", refDate, entry.session, entry.noteText || "");
-        }
-      }
+      const hasPorter = Boolean(histSelectedSess);
+      const hasPhoto = histPhotos.length > 0;
+      sendBtn.disabled = !(hasPorter && hasPhoto) || sendingMissedStamp;
 
-      const timeTrail = entry.respTime ? `${entry.timeStr} → ${entry.respTime}` : (entry.timeStr || "");
-      const schedLine = (entry.status === "SCHEDULED" && entry.scheduledSlot)
-        ? `<div style="margin-top:3px;font-size:10.8px;font-weight:800;color:#1E40AF;">📅 ${esc(entry.scheduledSlot)}</div>`
-        : "";
-
-      return `
-        <div class="hist-log-item ${itemCls}">
-          <div class="hist-log-top">
-            <span class="hist-log-who">${esc(entry.session)} • ${esc(whoName)}</span>
-            <span class="pill ${pillCls}">${esc(statLbl)}</span>
-          </div>
-          <div class="hist-log-msg" style="${entry.status === "CANCELLED" ? "color:#64748B;text-decoration:line-through;" : ""}">${esc(displayMsg)}</div>
-          ${schedLine}
-          <div class="hist-log-meta">
-            <span>${esc(t("logFrom", entry.caller))}</span>
-            <span>${esc(timeTrail)}</span>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderSelectedDayLog() {
-      if (!histDayPayload || !histDayPayload.day) return;
-      const dayRec = histDayPayload.day;
-      const rawDayLogs = Array.isArray(histDayPayload.logs) ? histDayPayload.logs : [];
-      const dLbl = lang === "bm" ? dayRec.dayBm : dayRec.dayShort;
-
-      document.getElementById("dayLogCardTitle").textContent = t("dayLogTitle", rawDayLogs.length);
-      document.getElementById("dayLogDatePill").textContent = dayRec.isToday
-        ? `${t("todayTag")} • ${dLbl}, ${dayRec.dmy}`
-        : `${dLbl}, ${dayRec.dmy}`;
-
-      const filters = [
-        { key: "ALL", label: t("logFilterAll") },
-        { key: "CALLS", label: t("logFilterCalls") },
-        { key: "MISSED", label: t("logFilterMissed") },
-        { key: "DONE", label: t("logFilterDone") },
-        { key: "CANCELLED", label: t("logFilterCancelled") }
-      ];
-      document.getElementById("dayLogFilterBar").innerHTML = filters.map(f => `
-        <button type="button" class="log-filter-chip ${logFilterKey === f.key ? "active" : ""}" onclick="setLogFilter('${f.key}')">${esc(f.label)}</button>
-      `).join("");
-
-      let filtered = rawDayLogs;
-      if (logFilterKey === "CALLS") {
-        filtered = rawDayLogs.filter(e => e.kind !== "MISSED_STAMP");
-      } else if (logFilterKey === "MISSED") {
-        filtered = rawDayLogs.filter(e => e.kind === "MISSED_STAMP" && e.status !== "CANCELLED");
-      } else if (logFilterKey === "DONE") {
-        filtered = rawDayLogs.filter(e => e.status === "ARRIVED");
-      } else if (logFilterKey === "CANCELLED") {
-        filtered = rawDayLogs.filter(e => e.status === "CANCELLED");
-      }
-
-      const listEl = document.getElementById("dayLogList");
-      if (!rawDayLogs.length) {
-        listEl.innerHTML = `<div class="hist-log-empty">${esc(t("dayLogEmpty", dayRec.dmy))}</div>`;
-        return;
-      }
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="hist-log-empty">${esc(t("logEmptyFiltered"))}</div>`;
-        return;
-      }
-      listEl.innerHTML = filtered.map(e => buildLogItemHtml(e)).join("");
-    }
-
-    function renderPendingTab() {
-      const wrap = document.getElementById("pendingListWrap");
-      if (!pendingPings.length) {
-        wrap.innerHTML = `<div class="wait-empty">${esc(t("pendingEmpty"))}</div>`;
-        return;
-      }
-
-      wrap.innerHTML = pendingPings.map(p => {
-        const whoName = p.responder
-          ? formatPpkName(p.responder)
-          : (!p.targetPorter || p.targetPorter === "STANDBY" ? t("standbyName") : formatPpkName(p.targetPorter));
-
-        let cardCls = p.kind === "MISSED_STAMP" ? "is-missed" : "";
-        let pillCls = p.kind === "MISSED_STAMP" ? "pill-red" : "pill-amber";
-        let statLbl = t("logStatPending");
-
-        if (p.status === "FINISHING") {
-          pillCls = "pill-amber"; statLbl = t("logStatFinishing");
-        } else if (p.status === "OTW") {
-          cardCls = "is-otw"; pillCls = "pill-blue"; statLbl = t("logStatOtw");
-        } else if (p.status === "COVER") {
-          cardCls = "is-otw"; pillCls = "pill-blue"; statLbl = t("logStatCover");
-        } else if (p.status === "SCHEDULED") {
-          cardCls = "is-scheduled"; pillCls = "pill-blue"; statLbl = t("logStatScheduled");
-        }
-
-        const headerLabel = p.kind === "MISSED_STAMP"
-          ? t("waitTypeMissed", p.refDmy || p.refIso, p.session)
-          : t("waitTypeCall", p.dateDmy || p.dateIso, p.session);
-
-        const slotHtml = (p.status === "SCHEDULED" && p.scheduledSlot)
-          ? `<div class="wait-card-slot">📅 ${esc(p.scheduledSlot)}</div>`
-          : "";
-
-        const doneBtnLabel = p.kind === "MISSED_STAMP" ? t("waitDoneStampBtn") : t("waitDoneCallBtn");
-
-        return `
-          <div class="wait-card ${cardCls}">
-            <div class="wait-card-top">
-              <span class="wait-card-title">${esc(headerLabel)}</span>
-              <span class="pill ${pillCls}">${esc(statLbl)}</span>
-            </div>
-            <div class="wait-card-msg">${esc(whoName)} • ${esc(p.message)}</div>
-            ${slotHtml}
-            <div class="wait-card-meta">
-              <span>${esc(t("logFrom", p.caller))}</span>
-              <span>${esc(p.respTime ? `${p.timeStr} → ${p.respTime}` : p.timeStr)}</span>
-            </div>
-            <div class="wait-actions">
-              <button type="button" class="wait-act-btn done" onclick="resolvePendingPing('${esc(p.pingId)}','${esc(p.refIso || "")}')">${esc(doneBtnLabel)}</button>
-              <button type="button" class="wait-act-btn nudge" onclick="remindPendingPing('${esc(p.pingId)}')">${esc(t("waitRemindBtn"))}</button>
-              ${p.kind === "MISSED_STAMP" && p.refIso ? `<button type="button" class="wait-act-btn" onclick="openDateFromPending('${esc(p.refIso)}')">${esc(t("waitOpenDateBtn"))}</button>` : ""}
-              <button type="button" class="wait-act-btn cancel" onclick="cancelPingById('${esc(p.pingId)}','${esc(p.refIso || "")}')">${esc(t("histCancelReportBtn"))}</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    async function remindPendingPing(pingId) {
-      setLed("syncing");
-      try {
-        const res = await callPagerApi("remindPing", { pingId, caller: getActiveCallerName() || "SARA" });
-        if (res && res.ok) showToast(t("waitRemindedToast"));
-      } catch (e) {
-        showToast("Could not send reminder.");
-      } finally {
-        setLed("ok");
+      if (!hasPorter) {
+        hintEl.textContent = t("histSelectPorter");
+        hintEl.classList.remove("hidden");
+      } else {
+        hintEl.textContent = "";
+        hintEl.classList.add("hidden");
       }
     }
 
@@ -3638,43 +3503,102 @@
     // =========================================================================
     function compressCliPhoto(file) {
       return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error("Could not read photo"));
-        reader.onload = ev => {
-          const img = new Image();
-          img.onerror = () => reject(new Error("Invalid image"));
-          img.onload = () => {
-            const maxDim = 1280;
-            let w = img.width, h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
-              else { w = Math.round(w * (maxDim / h)); h = maxDim; }
-            }
-            const canvas = document.createElement("canvas");
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext("2d");
-            ctx.fillStyle = "#FFFFFF";
-            ctx.fillRect(0, 0, w, h);
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", 0.78));
+        const fallbackReader = () => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("Could not read photo"));
+          reader.onload = ev => {
+            const rawUrl = ev.target.result;
+            const img = new Image();
+            img.onerror = () => resolve(rawUrl);
+            img.onload = () => {
+              try {
+                const maxDim = 1280;
+                let w = img.naturalWidth || img.width;
+                let h = img.naturalHeight || img.height;
+                if (w > maxDim || h > maxDim) {
+                  if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+                  else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+                }
+                const canvas = document.createElement("canvas");
+                canvas.width = Math.max(1, w);
+                canvas.height = Math.max(1, h);
+                const ctx = canvas.getContext("2d");
+                ctx.fillStyle = "#FFFFFF";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                resolve(canvas.toDataURL("image/jpeg", 0.78));
+              } catch (err) {
+                resolve(rawUrl);
+              }
+            };
+            img.src = rawUrl;
           };
-          img.src = ev.target.result;
+          reader.readAsDataURL(file);
         };
-        reader.readAsDataURL(file);
+
+        try {
+          const objUrl = URL.createObjectURL(file);
+          const img = new Image();
+          img.onerror = () => {
+            URL.revokeObjectURL(objUrl);
+            fallbackReader();
+          };
+          img.onload = () => {
+            try {
+              const maxDim = 1280;
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+                else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+              }
+              const canvas = document.createElement("canvas");
+              canvas.width = Math.max(1, w);
+              canvas.height = Math.max(1, h);
+              const ctx = canvas.getContext("2d");
+              ctx.fillStyle = "#FFFFFF";
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              URL.revokeObjectURL(objUrl);
+              resolve(canvas.toDataURL("image/jpeg", 0.78));
+            } catch (err) {
+              URL.revokeObjectURL(objUrl);
+              fallbackReader();
+            }
+          };
+          img.src = objUrl;
+        } catch (e) {
+          fallbackReader();
+        }
       });
     }
 
     async function handleHistPhotoUpload(input) {
       const files = Array.from(input.files || []);
-      input.value = "";
-      for (const f of files) {
-        if (histPhotos.length >= 4) break;
-        try {
-          const compressedUrl = await compressCliPhoto(f);
-          histPhotos.push(compressedUrl);
-        } catch (e) {}
+      if (!files.length) return;
+      let added = 0;
+      try {
+        for (const f of files) {
+          if (histPhotos.length >= 4) break;
+          try {
+            const compressedUrl = await compressCliPhoto(f);
+            if (compressedUrl) {
+              histPhotos.push(compressedUrl);
+              added++;
+            }
+          } catch (e) {}
+        }
+      } finally {
+        // Clear input AFTER reading so Android/iOS Gallery file handles stay valid
+        try { input.value = ""; } catch (e) {}
       }
+      renderHistThumbs();
+      if (added > 0) showToast(t("histPhotoAddedToast", added));
+      else showToast(t("histPhotoErrToast"));
+    }
+
+    function removeHistPhoto(idx) {
+      histPhotos.splice(idx, 1);
       renderHistThumbs();
     }
 
@@ -3682,14 +3606,16 @@
       const row = document.getElementById("histThumbRow");
       if (!histPhotos.length) {
         row.innerHTML = "";
+        updateHistSendState();
         return;
       }
       row.innerHTML = histPhotos.map((url, idx) => `
         <div class="hist-thumb-item">
           <img src="${url}" alt="Photo ${idx + 1}" onclick="openLightboxPhoto(${idx})">
-          <button type="button" class="hist-thumb-del" onclick="histPhotos.splice(${idx},1); renderHistThumbs();">✕</button>
+          <button type="button" class="hist-thumb-del" onclick="removeHistPhoto(${idx})">✕</button>
         </div>
       `).join("");
+      updateHistSendState();
     }
 
     function openLightboxPhoto(idx) {
@@ -3711,7 +3637,7 @@
     }
 
     function openMissedStampConfirm() {
-      if (!histSelectedSess || !histDayPayload || !histDayPayload.day) return;
+      if (!histSelectedSess || histPhotos.length === 0 || !histDayPayload || !histDayPayload.day) return;
       const rec = histDayPayload.day;
       const duty = histSelectedSess === "PM" ? rec.pm : rec.am;
       const att = histSelectedSess === "PM" ? histDayPayload.pmAttendance : histDayPayload.amAttendance;
@@ -3737,68 +3663,7 @@
     }
 
     async function confirmSendMissedStamp() {
-      if (sendingMissedStamp || !histSelectedSess || !histDayPayload || !histDayPayload.day) return;
-      sendingMissedStamp = true;
-      getAudioContext();
-
-      const rec = histDayPayload.day;
-      const duty = histSelectedSess === "PM" ? rec.pm : rec.am;
-      const targetName = duty.isStandby ? "STANDBY" : duty.name;
-      const noteTxt = String(document.getElementById("histNoteInp").value || "").trim();
-      const caller = getActiveCallerName() || "SARA";
-
-      const sendBtn = document.getElementById("cmStampSendBtn");
-      sendBtn.disabled = true;
-      sendBtn.innerHTML = `<span class="spinner"></span> ${esc(t("sendingReportBtn"))}`;
-      setLed("syncing");
-
-      try {
-        const res = await callPagerApi("sendMissedStamp", {
-          refIso: rec.iso,
-          refDmy: rec.dmy,
-          caller,
-          session: histSelectedSess,
-          targetPorter: targetName,
-          noteText: noteTxt,
-          photos: histPhotos.map(b64 => ({ base64: b64 }))
-        });
-
-        if (!res || !res.ok || !res.ping) {
-          throw new Error((res && res.error) || "Could not send Missed Stamp report.");
-        }
-
-        delete histCacheByIso[rec.iso];
-        histPhotos = [];
-        histReportMode = false;
-        histSelectedSess = "";
-        document.getElementById("histNoteInp").value = "";
-
-        closeModal("confirmStampModal");
-        closeModal("historyModal");
-        syncSharedCounts(res);
-        applyIncomingPingUpdate(res.ping, true);
-        setLed("ok");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-        scheduleNextPoll();
-      } catch (err) {
-        setLed("error");
-        showToast(err.message || "Failed to send report.");
-      } finally {
-        sendingMissedStamp = false;
-        sendBtn.disabled = false;
-        sendBtn.textContent = t("cmSend");
-      }
-    }
-
-    // =========================================================================
-    // PULL-DOWN-TO-REFRESH & LEFT/RIGHT HISTORY SWIPE GESTURES
-    // =========================================================================
-    async function triggerPullToRefresh() {
-      if (ptrBusy) return;
-      ptrBusy = true;
-      const wrap = document.getElementById("ptrWrap");
-      const pill = document.getElementById("ptrPill");
-      const text = document.getElementById("ptrText");
+      if (sendingMissedStamp || !histSelectedSess || histPhotos.length === 0 || !histDayPayload || !histDayPayload.day) return;
 
       wrap.style.height = "46px";
       pill.classList.add("ready");
@@ -3861,7 +3726,7 @@
       const stage = document.getElementById("histSwipeStage");
       let hStartX = null, hStartY = null;
       const startSwipe = (x, y, target) => {
-        if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+        if (target && target.closest && target.closest("input, textarea, select, label")) return;
         hStartX = x; hStartY = y;
       };
       const endSwipe = (x, y) => {
