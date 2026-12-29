@@ -1,6 +1,6 @@
-// LLS - Porter HQE II Pager — Service Worker (v4)
+// LLS - Porter HQE II Pager — Service Worker (v5)
 // Developed & Maintained by PPK George Chan, Unit Porter HQE II
-const CACHE_NAME = "lls-porter-pager-v4";
+const CACHE_NAME = "lls-porter-pager-v5";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -13,7 +13,15 @@ self.addEventListener("install", event => {
   self.skipWaiting();
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache =>
-      Promise.allSettled(STATIC_ASSETS.map(url => cache.add(url)))
+      Promise.allSettled(
+        STATIC_ASSETS.map(url =>
+          fetch(new Request(url, { cache: "no-cache" })).then(res => {
+            if (res && res.ok && res.status === 200) {
+              return cache.put(url, res);
+            }
+          })
+        )
+      )
     )
   );
 });
@@ -33,24 +41,39 @@ self.addEventListener("fetch", event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  if (req.mode === "navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/")) {
+  // Network-first for HTML & manifest.json so GitHub renames/updates apply immediately
+  if (
+    req.mode === "navigate" ||
+    url.pathname.endsWith(".html") ||
+    url.pathname.endsWith("/") ||
+    url.pathname.endsWith("manifest.json")
+  ) {
     event.respondWith(
       fetch(new Request(req.url, { cache: "no-cache" }))
         .then(res => {
-          const clone = res.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put("./index.html", clone));
+          if (res && res.ok && res.status === 200) {
+            const clone = res.clone();
+            const key = url.pathname.endsWith("manifest.json") ? "./manifest.json" : "./index.html";
+            caches.open(CACHE_NAME).then(cache => cache.put(key, clone));
+          }
           return res;
         })
-        .catch(() => caches.match("./index.html"))
+        .catch(() => caches.match(url.pathname.endsWith("manifest.json") ? "./manifest.json" : "./index.html"))
     );
     return;
   }
 
+  // Cache-first for PNG icons — strictly never cache 404 responses
   event.respondWith(
-    caches.match(req).then(cached => cached || fetch(req).then(res => {
-      const clone = res.clone();
-      caches.open(CACHE_NAME).then(cache => cache.put(req, clone));
-      return res;
-    }))
+    caches.match(req).then(cached => {
+      if (cached) return cached;
+      return fetch(req).then(res => {
+        if (res && res.ok && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(req, clone));
+        }
+        return res;
+      });
+    })
   );
 });

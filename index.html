@@ -915,14 +915,16 @@
     </div>
 
     <div class="wrap">
-      <!-- Optional ?icons=1 Exporter Bar (Only shown when URL has ?icons=1) -->
+      <!-- Optional ?icons=1 Exporter & Install Readiness Checker (Only shown when URL has ?icons=1) -->
       <div id="iconExportBar" class="icon-export-bar hidden">
-        <div style="font-size:12.5px; font-weight:800;">🎨 Admin PNG Icon Downloader</div>
-        <div style="font-size:11.5px; color:#CBD5E1; margin-top:2px;">Tap below to save both PNGs, then upload them to your <b>lls-porter-pager</b> repo root:</div>
+        <div style="font-size:12.5px; font-weight:800;">🎨 Admin PNG Icon Downloader &amp; Install Checker</div>
+        <div style="font-size:11.5px; color:#CBD5E1; margin-top:2px;">1. Download &amp; upload both PNGs to <b>lls-porter-pager</b> if missing:</div>
         <div class="icon-export-btns">
           <a id="dlIcon192" class="icon-dl-link" download="icon-192.png" href="#">⬇️ icon-192.png</a>
           <a id="dlIcon512" class="icon-dl-link" download="icon-512.png" href="#">⬇️ icon-512.png</a>
         </div>
+        <div id="pwaDiagBox" style="margin-top:10px; padding:8px 10px; border-radius:8px; background:#1E293B; font-size:11.5px; line-height:1.55; color:#E2E8F0;">Checking repo files...</div>
+        <button type="button" onclick="resetPwaCacheAndReload()" style="margin-top:8px; width:100%; padding:9px; border:none; border-radius:8px; background:#2563EB; color:#FFF; font-size:12px; font-weight:800; cursor:pointer;">🧹 Clear Old Cache &amp; Reload</button>
       </div>
 
       <!-- Connection / API Error Banner -->
@@ -2126,17 +2128,62 @@
       }
     });
 
+    async function runPwaInstallDiagnostics() {
+      const box = document.getElementById("pwaDiagBox");
+      if (!box) return;
+      const lines = [];
+      try {
+        const mRes = await fetch("./manifest.json?t=" + Date.now(), { cache: "no-store" });
+        if (!mRes.ok) {
+          lines.push(`❌ <b>manifest.json</b>: Missing (HTTP ${mRes.status})`);
+        } else {
+          const mJson = await mRes.json();
+          const hasPng = Array.isArray(mJson.icons) && mJson.icons.some(i => String(i.src || "").includes("icon-192.png"));
+          lines.push(hasPng
+            ? `✅ <b>manifest.json</b>: Found &amp; linked to PNG icons`
+            : `❌ <b>manifest.json</b>: Still using old SVG manifest — upload new manifest.json`);
+        }
+      } catch (e) {
+        lines.push(`❌ <b>manifest.json</b>: Invalid JSON (${esc(e.message)})`);
+      }
+
+      for (const f of ["icon-192.png", "icon-512.png", "sw.js"]) {
+        try {
+          const r = await fetch(`./${f}?t=` + Date.now(), { cache: "no-store" });
+          lines.push(r.ok ? `✅ <b>${f}</b>: Found in repo` : `❌ <b>${f}</b>: Missing in repo (HTTP ${r.status})`);
+        } catch (e) {
+          lines.push(`❌ <b>${f}</b>: Could not fetch`);
+        }
+      }
+      box.innerHTML = lines.join("<br>");
+    }
+
+    async function resetPwaCacheAndReload() {
+      try {
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.unregister()));
+        }
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+      } catch (e) {}
+      window.location.href = "./index.html?t=" + Date.now();
+    }
+
     (function initApp() {
       const svg = buildLinenPagerIconSvg();
       document.getElementById("headerAppIcon").innerHTML = svg;
       document.getElementById("osPopIcon").innerHTML = svg;
 
-      // Optional ?icons=1 downloader directly on live GitHub Pages for easy tablet saving
+      // Optional ?icons=1 downloader & live diagnostics directly on GitHub Pages
       if (window.location.search.includes("icons=1")) {
         const bar = document.getElementById("iconExportBar");
         bar.classList.remove("hidden");
         document.getElementById("dlIcon192").href = renderIconPngDataUrl(192);
         document.getElementById("dlIcon512").href = renderIconPngDataUrl(512);
+        runPwaInstallDiagnostics();
       }
 
       applyLang();
