@@ -2310,6 +2310,7 @@
     let histCacheByIso = {};
     let histLoading = false;
     let histReqSeq = 0;
+    let histFetchDebounceTimer = null;
 
     let lbZoom = 1;
     let pollTimer = null;
@@ -2461,10 +2462,13 @@
       renderWeekStrip();
     }
 
-    async function loadWeekRoster(keepCurrentDaySelection) {
+    async function loadWeekRoster(keepCurrentDaySelection, forceRefresh) {
       setLed("syncing");
       try {
-        const res = await callPagerApi("getWeekDuties", { pingId: activePing ? activePing.pingId : "" });
+        const res = await callPagerApi("getWeekDuties", {
+          pingId: activePing ? activePing.pingId : "",
+          forceRefresh: Boolean(forceRefresh)
+        });
         if (!res || !res.ok) throw new Error((res && res.error) || "Could not read Roster sheet.");
 
         showError("");
@@ -3206,39 +3210,83 @@
       updateHistoryBadge();
     }
 
+    // Unpacks a 7-day weekBundle response into histCacheByIso so swiping Mon–Sun is 0ms instant
+    function cacheWeekBundleFromHistoryResponse(res) {
+      if (!res || !res.ok) return;
+      if (res.day && res.day.iso) {
+        histCacheByIso[res.day.iso] = res;
+      }
+      const wb = res.weekBundle;
+      if (!wb || !Array.isArray(wb.days)) return;
+      const attMap = wb.attendanceMap || {};
+      const defAtt = { onLeave: false, code: "", shift: "", nextShift: "" };
+
+      wb.days.forEach(d => {
+        if (!d || !d.iso) return;
+        const amAtt = (!d.am.isStandby && d.am.name) ? (attMap[d.am.name] || defAtt) : defAtt;
+        const pmAtt = (!d.pm.isStandby && d.pm.name) ? (attMap[d.pm.name] || defAtt) : defAtt;
+        histCacheByIso[d.iso] = {
+          ok: true,
+          todayIso: res.todayIso,
+          day: d,
+          amAttendance: amAtt,
+          pmAttendance: pmAtt,
+          missedRecord: (wb.missedByIso && wb.missedByIso[d.iso]) || null,
+          logs: (wb.logsByIso && wb.logsByIso[d.iso]) || []
+        };
+      });
+    }
+
     async function fetchHistoryDay(dateIso, forceRefresh) {
+      clearTimeout(histFetchDebounceTimer);
       const reqId = ++histReqSeq;
       document.getElementById("histDateMain").textContent = formatIsoShortHeader(dateIso);
       document.getElementById("histDateSub").textContent = t("histSwipeSub");
       document.getElementById("histDateNative").value = dateIso;
 
+      // Instant 0ms render when this date (or any day from its 7-day week) is already cached!
       if (!forceRefresh && histCacheByIso[dateIso]) {
         histDayPayload = histCacheByIso[dateIso];
-        histLoading = false;
-        renderHistoryDatePane();
-      } else {
-        histLoading = true;
-        document.getElementById("histLoadingBox").classList.remove("hidden");
-        document.getElementById("histDateContent").classList.add("hidden");
-      }
-
-      try {
-        const res = await callPagerApi("getHistoryDay", { dateIso });
-        if (reqId !== histReqSeq) return;
-        if (res && res.ok) {
-          histCacheByIso[dateIso] = res;
-          histDayPayload = res;
-          syncSharedCounts(res);
-        }
-      } catch (e) {
-        if (reqId !== histReqSeq) return;
-        showToast("Could not load history date.");
-      } finally {
-        if (reqId !== histReqSeq) return;
         histLoading = false;
         document.getElementById("histLoadingBox").classList.add("hidden");
         document.getElementById("histDateContent").classList.remove("hidden");
         renderHistoryDatePane();
+        return;
+      }
+
+      histLoading = true;
+      document.getElementById("histLoadingBox").classList.remove("hidden");
+      document.getElementById("histDateContent").classList.add("hidden");
+
+      const runNetworkFetch = async () => {
+        try {
+          const res = await callPagerApi("getHistoryDay", {
+            dateIso,
+            forceRefresh: Boolean(forceRefresh)
+          });
+          if (reqId !== histReqSeq) return;
+          if (res && res.ok) {
+            cacheWeekBundleFromHistoryResponse(res);
+            histDayPayload = histCacheByIso[dateIso] || res;
+            syncSharedCounts(res);
+          }
+        } catch (e) {
+          if (reqId !== histReqSeq) return;
+          showToast("Could not load history date.");
+        } finally {
+          if (reqId !== histReqSeq) return;
+          histLoading = false;
+          document.getElementById("histLoadingBox").classList.add("hidden");
+          document.getElementById("histDateContent").classList.remove("hidden");
+          renderHistoryDatePane();
+        }
+      };
+
+      // Small 180ms debounce prevents rapid multi-day swiping from flooding Apps Script
+      if (forceRefresh) {
+        runNetworkFetch();
+      } else {
+        histFetchDebounceTimer = setTimeout(runNetworkFetch, 180);
       }
     }
 
@@ -3757,7 +3805,7 @@
       text.textContent = t("ptrRefreshing");
 
       histCacheByIso = {};
-      await loadWeekRoster(true);
+      await loadWeekRoster(true, true);
 
       wrap.style.height = "0px";
       pill.classList.remove("ready");
