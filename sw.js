@@ -1,6 +1,6 @@
-// LLS - Porter HQE II Pager — Service Worker (v8)
+// LLS - Porter HQE II Pager — Service Worker (v9)
 // Developed & Maintained by PPK George Chan, Unit Porter HQE II
-const CACHE_NAME = "lls-porter-pager-v8";
+const CACHE_NAME = "lls-porter-pager-v9";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
@@ -16,8 +16,10 @@ self.addEventListener("install", event => {
       Promise.allSettled(
         STATIC_ASSETS.map(url =>
           fetch(new Request(url, { cache: "no-cache" }))
-            .then(res => (res && res.ok ? cache.put(url, res) : null))
-            .catch(() => null)
+            .then(res => {
+              if (res && res.ok) return cache.put(url, res);
+            })
+            .catch(() => {})
         )
       )
     )
@@ -39,7 +41,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Always fetch fresh HTML and manifest first so updates appear immediately
+  // Always network-first for HTML & manifest so updates arrive immediately and 404s are never cached
   if (
     req.mode === "navigate" ||
     url.pathname.endsWith("/") ||
@@ -60,7 +62,7 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // Never cache 404/error responses
+  // Cache-first for PNG icons & static assets, only caching valid 200 OK responses
   event.respondWith(
     caches.match(req).then(cached => cached || fetch(req).then(res => {
       if (res && res.ok) {
