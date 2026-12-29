@@ -823,6 +823,152 @@
     }
     .guide-block li { margin-bottom: 4px; }
 
+    /* Smart Auto-Popup: Install / Add to Home Screen Bottom Sheet */
+    .install-sheet-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      z-index: 85;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+      animation: fadeBgIn 0.22s ease-out;
+    }
+    @keyframes fadeBgIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .install-sheet {
+      background: #FFFFFF;
+      border-radius: 18px;
+      max-width: 450px;
+      width: 100%;
+      padding: 16px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.34);
+      border: 1px solid var(--border);
+      animation: sheetSlideUp 0.26s cubic-bezier(0.2, 0.9, 0.2, 1);
+    }
+    @keyframes sheetSlideUp {
+      from { transform: translateY(40px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .install-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 11px;
+    }
+    .install-app-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 13px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(15, 41, 66, 0.26);
+      border: 1px solid rgba(15, 41, 66, 0.15);
+    }
+    .install-title-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+    .install-title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.25;
+    }
+    .install-sub {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--slate);
+      line-height: 1.38;
+    }
+    .install-inapp-warn {
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-bd);
+      color: var(--amber-tx);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+    .install-steps {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 11px;
+      padding: 10px 11px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .install-step-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12.5px;
+      color: #1E293B;
+      line-height: 1.38;
+    }
+    .install-step-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-bd);
+      color: var(--blue);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .install-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .install-primary-btn {
+      flex: 1.5;
+      padding: 12px 14px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #059669, #047857);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(5, 150, 105, 0.26);
+    }
+    .install-primary-btn:active { transform: scale(0.98); }
+    .install-later-btn {
+      flex: 1;
+      padding: 12px 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: #F8FAFC;
+      color: var(--slate);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .guide-install-link {
+      margin-top: 8px;
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--blue-bd);
+      background: var(--blue-bg);
+      color: #1E40AF;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     .spinner {
       display: inline-block;
       width: 14px;
@@ -999,6 +1145,21 @@
     </div>
   </div>
 
+  <!-- Smart Auto-Popup: Install / Add to Home Screen (Hidden automatically once installed) -->
+  <div id="installModal" class="install-sheet-bg hidden" onclick="if(event.target.id==='installModal') dismissInstallPopup()">
+    <div class="install-sheet">
+      <div class="install-head">
+        <div id="installAppIcon" class="install-app-icon"></div>
+        <div class="install-title-wrap">
+          <h3 id="installTitle" class="install-title">Install LLS - Porter HQE II Pager</h3>
+          <p id="installSub" class="install-sub">Add to your Home Screen for 1-tap calling &amp; Pop &amp; Ring alerts.</p>
+        </div>
+        <button type="button" class="modal-close" onclick="dismissInstallPopup()" aria-label="Close">✕</button>
+      </div>
+      <div id="installBody"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <script>
@@ -1008,9 +1169,15 @@
     const PAGER_API_URL = "https://script.google.com/macros/s/AKfycbwZ_w4drX8EgZpiXtg0rgQMYS3KJtZ8vAZQERstzphL6IAIGxFkGkT-w6eCrAq6ZBhbKQ/exec";
 
     const LLS_STAFF = ["SARA", "FREDO", "ELVEN", "DEANYSON"];
-    const KEY_LANG   = "lls_porter_pager_lang_v1";
-    const KEY_SOUND  = "lls_porter_pager_sound_v1";
-    const KEY_CALLER = "lls_porter_pager_caller_v1";
+    const KEY_LANG           = "lls_porter_pager_lang_v1";
+    const KEY_SOUND          = "lls_porter_pager_sound_v1";
+    const KEY_CALLER         = "lls_porter_pager_caller_v1";
+    const KEY_INSTALLED      = "lls_porter_pager_installed_v1";
+    const KEY_INSTALL_SNOOZE = "lls_porter_pager_install_snooze_v1";
+    const INSTALL_SNOOZE_MS  = 12 * 60 * 60 * 1000; // 12-hour snooze after tapping "Not Now"
+
+    let deferredInstallPrompt = null;
+    let installCheckTimer = null;
 
     // =========================================================================
     // CUSTOM LINEN & PAGER APP ICON SVG + PNG RENDERER
@@ -1195,6 +1362,18 @@
         coverBannerTitle: (ppkName, scopeLbl) => `🔄 ${ppkName} is covering ${scopeLbl} Linen Weighing`,
         coverBannerMsg: "Emergency coverage updated by Unit Porter — ready to call.",
         refreshedToast: "Roster refreshed",
+        instTitle: "Install LLS - Porter HQE II Pager",
+        instSub: "Add to your Home Screen for 1-tap calling & instant Pop & Ring alerts.",
+        instBtnNow: "📲 Install App",
+        instBtnLater: "Not Now",
+        instBtnGotIt: "Got It",
+        instInstalledToast: "✅ App installed on your Home Screen!",
+        instInAppWarn: "⚠️ Opened inside WhatsApp/Telegram? Tap ⋮ or Open in Chrome / Safari first to install.",
+        instIosStep1: "Tap the <b>Share</b> icon at the bottom/top of Safari.",
+        instIosStep2: "Scroll down and tap <b>Add to Home Screen</b>, then tap <b>Add</b>.",
+        instAndStep1: "Tap the browser menu <b>⋮</b> at the top right.",
+        instAndStep2: "Tap <b>Install app</b> or <b>Add to Home screen</b>.",
+        guideOpenInstall: "📲 Show Install / Add to Home Screen Prompt",
         guideHtml: `
           <div class="guide-block">
             <h4>1. How to Call a Linen Porter</h4>
@@ -1219,6 +1398,7 @@
               <li><b>Android (Chrome):</b> Tap <b>Menu (⋮)</b> → <b>Install app</b> / <b>Add to Home screen</b>.</li>
               <li>Pull down from the top anytime to refresh the live roster.</li>
             </ul>
+            <button type="button" class="guide-install-link" onclick="closeModal('guideModal'); openInstallPopup(true);">📲 Show Install / Add to Home Screen Prompt</button>
           </div>
         `
       },
@@ -1284,6 +1464,18 @@
         coverBannerTitle: (ppkName, scopeLbl) => `🔄 ${ppkName} mengganti Timbangan Linen ${scopeLbl}`,
         coverBannerMsg: "Penggantian kecemasan dikemaskini oleh Unit Porter — sedia dipanggil.",
         refreshedToast: "Jadual disegarkan",
+        instTitle: "Pasang LLS - Porter HQE II Pager",
+        instSub: "Tambah ke Skrin Utama untuk panggilan 1-sentuhan & amaran Pop & Ring.",
+        instBtnNow: "📲 Pasang Aplikasi",
+        instBtnLater: "Nanti",
+        instBtnGotIt: "Faham",
+        instInstalledToast: "✅ Aplikasi dipasang ke Skrin Utama!",
+        instInAppWarn: "⚠️ Dibuka dalam WhatsApp/Telegram? Tekan ⋮ atau Buka dalam Chrome / Safari dahulu untuk pasang.",
+        instIosStep1: "Tekan ikon <b>Kongsi (Share)</b> pada bar Safari.",
+        instIosStep2: "Tatal ke bawah dan tekan <b>Tambah ke Skrin Utama (Add to Home Screen)</b>, kemudian tekan <b>Tambah</b>.",
+        instAndStep1: "Tekan menu pelayar <b>⋮</b> di penjuru atas kanan.",
+        instAndStep2: "Tekan <b>Pasang aplikasi (Install app)</b> atau <b>Tambah ke skrin utama</b>.",
+        guideOpenInstall: "📲 Buka Popup Pasang / Skrin Utama",
         guideHtml: `
           <div class="guide-block">
             <h4>1. Cara Memanggil Porter Linen</h4>
@@ -1308,6 +1500,7 @@
               <li><b>Android (Chrome):</b> Tekan <b>Menu (⋮)</b> → <b>Pasang aplikasi</b> / <b>Tambah ke skrin utama</b>.</li>
               <li>Tarik ke bawah dari bahagian atas pada bila-bila masa untuk menyegar jadual.</li>
             </ul>
+            <button type="button" class="guide-install-link" onclick="closeModal('guideModal'); openInstallPopup(true);">📲 Buka Popup Pasang / Skrin Utama</button>
           </div>
         `
       }
@@ -2099,6 +2292,179 @@
       if (!document.getElementById("guideModal").classList.contains("hidden")) {
         document.getElementById("guideContent").innerHTML = t("guideHtml");
       }
+      if (!document.getElementById("installModal").classList.contains("hidden")) {
+        renderInstallPopupContent();
+      }
+    }
+
+    // =========================================================================
+    // SMART AUTO-POPUP: INSTALL / ADD TO HOME SCREEN (ANDROID & iOS)
+    // =========================================================================
+    function isStandaloneMode() {
+      try {
+        if (window.navigator && window.navigator.standalone === true) return true;
+        if (window.matchMedia && (
+          window.matchMedia("(display-mode: standalone)").matches ||
+          window.matchMedia("(display-mode: fullscreen)").matches
+        )) {
+          return true;
+        }
+        if (document.referrer && document.referrer.includes("android-app://")) return true;
+      } catch (e) {}
+      return false;
+    }
+
+    function isAppAlreadyInstalled() {
+      if (isStandaloneMode()) {
+        try { localStorage.setItem(KEY_INSTALLED, "1"); } catch (e) {}
+        return true;
+      }
+      // If Chrome did not fire beforeinstallprompt and we recorded an earlier install, suppress auto-popup
+      if (!deferredInstallPrompt) {
+        try {
+          if (localStorage.getItem(KEY_INSTALLED) === "1") return true;
+        } catch (e) {}
+      }
+      return false;
+    }
+
+    function isIosDevice() {
+      const ua = navigator.userAgent || "";
+      return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    }
+
+    function isInAppWebView() {
+      const ua = navigator.userAgent || "";
+      return /WhatsApp|Telegram|FBAN|FBAV|Instagram|Line\//i.test(ua);
+    }
+
+    window.addEventListener("beforeinstallprompt", e => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      // beforeinstallprompt only fires when NOT installed — clear any stale installed flag
+      try { localStorage.removeItem(KEY_INSTALLED); } catch (err) {}
+
+      const modal = document.getElementById("installModal");
+      if (modal && !modal.classList.contains("hidden")) {
+        renderInstallPopupContent();
+      } else {
+        scheduleInstallPopupCheck(350);
+      }
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      try { localStorage.setItem(KEY_INSTALLED, "1"); } catch (e) {}
+      closeModal("installModal");
+      showToast(t("instInstalledToast"));
+    });
+
+    function scheduleInstallPopupCheck(delayMs) {
+      clearTimeout(installCheckTimer);
+      installCheckTimer = setTimeout(() => {
+        if (window.location.search.includes("icons=1") && !window.location.search.includes("install=1")) return;
+        if (!window.location.search.includes("install=1")) {
+          if (isAppAlreadyInstalled()) return;
+          try {
+            const snoozeUntil = Number(localStorage.getItem(KEY_INSTALL_SNOOZE) || 0);
+            if (snoozeUntil > Date.now()) return;
+          } catch (e) {}
+        }
+        openInstallPopup(false);
+      }, delayMs || 1200);
+    }
+
+    function openInstallPopup(forceManual) {
+      if (!forceManual && isStandaloneMode()) return;
+      renderInstallPopupContent();
+      document.getElementById("installModal").classList.remove("hidden");
+    }
+
+    function dismissInstallPopup() {
+      try {
+        localStorage.setItem(KEY_INSTALL_SNOOZE, String(Date.now() + INSTALL_SNOOZE_MS));
+      } catch (e) {}
+      closeModal("installModal");
+    }
+
+    async function triggerNativeInstall() {
+      if (!deferredInstallPrompt) return;
+      const promptEvent = deferredInstallPrompt;
+      deferredInstallPrompt = null;
+      try {
+        await promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice && choice.outcome === "accepted") {
+          try { localStorage.setItem(KEY_INSTALLED, "1"); } catch (e) {}
+          closeModal("installModal");
+        } else {
+          dismissInstallPopup();
+        }
+      } catch (e) {
+        closeModal("installModal");
+      }
+    }
+
+    function renderInstallPopupContent() {
+      document.getElementById("installTitle").textContent = t("instTitle");
+      document.getElementById("installSub").textContent = t("instSub");
+
+      const body = document.getElementById("installBody");
+      const inAppHtml = isInAppWebView()
+        ? `<div class="install-inapp-warn">${esc(t("instInAppWarn"))}</div>`
+        : "";
+
+      // 1. Native 1-Tap Install (Android / Chrome / Edge)
+      if (deferredInstallPrompt) {
+        body.innerHTML = `
+          ${inAppHtml}
+          <div class="install-actions">
+            <button type="button" class="install-later-btn" onclick="dismissInstallPopup()">${esc(t("instBtnLater"))}</button>
+            <button type="button" class="install-primary-btn" onclick="triggerNativeInstall()">${esc(t("instBtnNow"))}</button>
+          </div>
+        `;
+        return;
+      }
+
+      // 2. iPhone / iPad Safari Visual Guide
+      if (isIosDevice()) {
+        const shareSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>`;
+        body.innerHTML = `
+          ${inAppHtml}
+          <div class="install-steps">
+            <div class="install-step-row">
+              <span class="install-step-badge">${shareSvg}</span>
+              <span>${t("instIosStep1")}</span>
+            </div>
+            <div class="install-step-row">
+              <span class="install-step-badge">＋</span>
+              <span>${t("instIosStep2")}</span>
+            </div>
+          </div>
+          <div class="install-actions">
+            <button type="button" class="install-later-btn" style="flex:1;" onclick="dismissInstallPopup()">${esc(t("instBtnGotIt"))}</button>
+          </div>
+        `;
+        return;
+      }
+
+      // 3. Fallback Android / Browser Menu Instructions
+      body.innerHTML = `
+        ${inAppHtml}
+        <div class="install-steps">
+          <div class="install-step-row">
+            <span class="install-step-badge">⋮</span>
+            <span>${t("instAndStep1")}</span>
+          </div>
+          <div class="install-step-row">
+            <span class="install-step-badge">📲</span>
+            <span>${t("instAndStep2")}</span>
+          </div>
+        </div>
+        <div class="install-actions">
+          <button type="button" class="install-later-btn" style="flex:1;" onclick="dismissInstallPopup()">${esc(t("instBtnGotIt"))}</button>
+        </div>
+      `;
     }
 
     function openGuideModal() {
@@ -2176,6 +2542,7 @@
       const svg = buildLinenPagerIconSvg();
       document.getElementById("headerAppIcon").innerHTML = svg;
       document.getElementById("osPopIcon").innerHTML = svg;
+      document.getElementById("installAppIcon").innerHTML = svg;
 
       // Optional ?icons=1 downloader & live diagnostics directly on GitHub Pages
       if (window.location.search.includes("icons=1")) {
@@ -2188,6 +2555,7 @@
 
       applyLang();
       loadWeekRoster(false);
+      scheduleInstallPopupCheck(1250);
 
       if ("serviceWorker" in navigator) {
         const hadController = Boolean(navigator.serviceWorker.controller);
