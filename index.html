@@ -4,14 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0F2942">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="LLS - Porter HQE II Pager">
   <title>LLS - Porter HQE II Pager</title>
 
+  <!-- Static Manifest & Real PNG Icons for Android Chrome WebAPK & iOS Safari -->
   <link rel="manifest" href="manifest.json">
-  <link id="faviconLink" rel="icon" type="image/png" href="data:,">
-  <link id="appleIconLink" rel="apple-touch-icon" href="data:,">
+  <link id="faviconLink" rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link id="appleIconLink" rel="apple-touch-icon" sizes="180x180" href="icon-192.png">
 
   <style>
     :root {
@@ -61,6 +63,33 @@
       flex-direction: column;
       background: var(--bg);
       position: relative;
+    }
+
+    /* Built-in ?icons=1 Exporter Helper (Invisible to LLS staff) */
+    .icon-export-bar {
+      background: #0F172A;
+      color: #F8FAFC;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      border: 1px solid #38BDF8;
+    }
+    .icon-export-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .icon-dl-link {
+      background: #059669;
+      color: #FFFFFF;
+      text-decoration: none;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      display: block;
     }
 
     /* OS-Style Pop & Ring Notification Banner */
@@ -886,6 +915,16 @@
     </div>
 
     <div class="wrap">
+      <!-- Optional ?icons=1 Exporter Bar (Only shown when URL has ?icons=1) -->
+      <div id="iconExportBar" class="icon-export-bar hidden">
+        <div style="font-size:12.5px; font-weight:800;">🎨 Admin PNG Icon Downloader</div>
+        <div style="font-size:11.5px; color:#CBD5E1; margin-top:2px;">Tap below to save both PNGs, then upload them to your <b>lls-porter-pager</b> repo root:</div>
+        <div class="icon-export-btns">
+          <a id="dlIcon192" class="icon-dl-link" download="icon-192.png" href="#">⬇️ icon-192.png</a>
+          <a id="dlIcon512" class="icon-dl-link" download="icon-512.png" href="#">⬇️ icon-512.png</a>
+        </div>
+      </div>
+
       <!-- Connection / API Error Banner -->
       <div id="errBanner" class="err-banner hidden"></div>
 
@@ -972,7 +1011,7 @@
     const KEY_CALLER = "lls_porter_pager_caller_v1";
 
     // =========================================================================
-    // CUSTOM LINEN & PAGER APP ICON SVG + DYNAMIC PNG ICON GENERATOR (iOS/AND)
+    // CUSTOM LINEN & PAGER APP ICON SVG + PNG RENDERER
     // =========================================================================
     function buildLinenPagerIconSvg() {
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="100%" height="100%">
@@ -1001,91 +1040,91 @@
       </svg>`;
     }
 
-    function generateTouchIconPng() {
-      try {
-        const canvas = document.createElement("canvas");
-        canvas.width = 512;
-        canvas.height = 512;
-        const ctx = canvas.getContext("2d");
-        ctx.scale(512 / 120, 512 / 120);
+    function renderIconPngDataUrl(sizePx) {
+      const canvas = document.createElement("canvas");
+      canvas.width = sizePx;
+      canvas.height = sizePx;
+      const ctx = canvas.getContext("2d");
+      const scale = sizePx / 120;
+      ctx.scale(scale, scale);
 
-        const rr = (x, y, w, h, r) => {
-          ctx.beginPath();
-          ctx.moveTo(x + r, y);
-          ctx.arcTo(x + w, y, x + w, y + h, r);
-          ctx.arcTo(x + w, y + h, x, y + h, r);
-          ctx.arcTo(x, y + h, x, y, r);
-          ctx.arcTo(x, y, x + w, y, r);
-          ctx.closePath();
-        };
-
-        const bgGrad = ctx.createLinearGradient(0, 0, 120, 120);
-        bgGrad.addColorStop(0, "#0F2942");
-        bgGrad.addColorStop(1, "#071728");
-        ctx.fillStyle = bgGrad;
-        ctx.fillRect(0, 0, 120, 120);
-
-        ctx.strokeStyle = "#38BDF8";
-        ctx.lineCap = "round";
-        ctx.lineWidth = 4.5;
+      const rr = (x, y, w, h, r) => {
         ctx.beginPath();
-        ctx.arc(77, 43, 18, -Math.PI / 2, 0);
-        ctx.stroke();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      };
 
-        ctx.globalAlpha = 0.62;
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(79, 41, 27, -Math.PI / 2, 0);
-        ctx.stroke();
-        ctx.globalAlpha = 1;
+      const bgGrad = ctx.createLinearGradient(0, 0, 120, 120);
+      bgGrad.addColorStop(0, "#0F2942");
+      bgGrad.addColorStop(1, "#071728");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 120, 120);
 
-        ctx.fillStyle = "#CBD5E1";
-        rr(16, 68, 56, 16, 6);
-        ctx.fill();
-        ctx.fillStyle = "#E2E8F0";
-        rr(16, 54, 56, 16, 6);
-        ctx.fill();
-        ctx.fillStyle = "#FFFFFF";
-        rr(16, 40, 56, 16, 6);
-        ctx.fill();
+      ctx.save();
+      ctx.translate(10, 10);
+      ctx.scale(100 / 120, 100 / 120);
 
-        ctx.strokeStyle = "#94A3B8";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(24, 48);
-        ctx.lineTo(64, 48);
-        ctx.stroke();
+      ctx.strokeStyle = "#38BDF8";
+      ctx.lineCap = "round";
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.arc(77, 43, 18, -Math.PI / 2, 0);
+      ctx.stroke();
 
-        ctx.fillStyle = "#1E293B";
-        ctx.strokeStyle = "#94A3B8";
-        ctx.lineWidth = 3;
-        rr(48, 48, 56, 46, 12);
-        ctx.fill();
-        ctx.stroke();
+      ctx.globalAlpha = 0.62;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(79, 41, 27, -Math.PI / 2, 0);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
 
-        const scrGrad = ctx.createLinearGradient(0, 56, 0, 74);
-        scrGrad.addColorStop(0, "#34D399");
-        scrGrad.addColorStop(1, "#059669");
-        ctx.fillStyle = scrGrad;
-        rr(56, 56, 40, 18, 4.5);
-        ctx.fill();
+      ctx.fillStyle = "#CBD5E1";
+      rr(16, 68, 56, 16, 6);
+      ctx.fill();
+      ctx.fillStyle = "#E2E8F0";
+      rr(16, 54, 56, 16, 6);
+      ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      rr(16, 40, 56, 16, 6);
+      ctx.fill();
 
-        ctx.fillStyle = "#94A3B8";
-        ctx.beginPath();
-        ctx.arc(65, 83, 3.5, 0, Math.PI * 2);
-        ctx.arc(76, 83, 3.5, 0, Math.PI * 2);
-        ctx.fill();
+      ctx.strokeStyle = "#94A3B8";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(24, 48);
+      ctx.lineTo(64, 48);
+      ctx.stroke();
 
-        ctx.fillStyle = "#38BDF8";
-        rr(85, 79.5, 11, 7, 3.5);
-        ctx.fill();
+      ctx.fillStyle = "#1E293B";
+      ctx.strokeStyle = "#94A3B8";
+      ctx.lineWidth = 3;
+      rr(48, 48, 56, 46, 12);
+      ctx.fill();
+      ctx.stroke();
 
-        const pngUrl = canvas.toDataURL("image/png");
-        const appleLink = document.getElementById("appleIconLink");
-        const favLink = document.getElementById("faviconLink");
-        if (appleLink) appleLink.href = pngUrl;
-        if (favLink) favLink.href = pngUrl;
-      } catch (e) {}
+      const scrGrad = ctx.createLinearGradient(0, 56, 0, 74);
+      scrGrad.addColorStop(0, "#34D399");
+      scrGrad.addColorStop(1, "#059669");
+      ctx.fillStyle = scrGrad;
+      rr(56, 56, 40, 18, 4.5);
+      ctx.fill();
+
+      ctx.fillStyle = "#94A3B8";
+      ctx.beginPath();
+      ctx.arc(65, 83, 3.5, 0, Math.PI * 2);
+      ctx.arc(76, 83, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#38BDF8";
+      rr(85, 79.5, 11, 7, 3.5);
+      ctx.fill();
+      ctx.restore();
+
+      return canvas.toDataURL("image/png");
     }
 
     // =========================================================================
@@ -1175,7 +1214,7 @@
             <h4>3. Add Shortcut to Phone Home Screen</h4>
             <ul>
               <li><b>iPhone (Safari):</b> Tap <b>Share (⬆️)</b> → <b>Add to Home Screen</b>.</li>
-              <li><b>Android (Chrome):</b> Tap <b>Menu (⋮)</b> → <b>Add to Home screen</b>.</li>
+              <li><b>Android (Chrome):</b> Tap <b>Menu (⋮)</b> → <b>Install app</b> / <b>Add to Home screen</b>.</li>
               <li>Pull down from the top anytime to refresh the live roster.</li>
             </ul>
           </div>
@@ -1264,7 +1303,7 @@
             <h4>3. Tambah Pintasan ke Skrin Utama Telefon</h4>
             <ul>
               <li><b>iPhone (Safari):</b> Tekan <b>Kongsi (⬆️)</b> → <b>Tambah ke Skrin Utama</b>.</li>
-              <li><b>Android (Chrome):</b> Tekan <b>Menu (⋮)</b> → <b>Tambah ke skrin utama</b>.</li>
+              <li><b>Android (Chrome):</b> Tekan <b>Menu (⋮)</b> → <b>Pasang aplikasi</b> / <b>Tambah ke skrin utama</b>.</li>
               <li>Tarik ke bawah dari bahagian atas pada bila-bila masa untuk menyegar jadual.</li>
             </ul>
           </div>
@@ -1988,7 +2027,7 @@
 
       const isAnyModalOpen = () => Boolean(document.querySelector(".modal-bg:not(.hidden)"));
       const onStart = (y, target) => {
-        if (ptrBusy || window.scrollY > 0 || isAnyModalOpen() || (target && ["INPUT", "SELECT", "BUTTON", "TEXTAREA"].includes(target.tagName))) return;
+        if (ptrBusy || window.scrollY > 0 || isAnyModalOpen() || (target && ["INPUT", "SELECT", "BUTTON", "TEXTAREA", "A"].includes(target.tagName))) return;
         startY = y;
         pulling = true;
         dist = 0;
@@ -2091,7 +2130,14 @@
       const svg = buildLinenPagerIconSvg();
       document.getElementById("headerAppIcon").innerHTML = svg;
       document.getElementById("osPopIcon").innerHTML = svg;
-      generateTouchIconPng();
+
+      // Optional ?icons=1 downloader directly on live GitHub Pages for easy tablet saving
+      if (window.location.search.includes("icons=1")) {
+        const bar = document.getElementById("iconExportBar");
+        bar.classList.remove("hidden");
+        document.getElementById("dlIcon192").href = renderIconPngDataUrl(192);
+        document.getElementById("dlIcon512").href = renderIconPngDataUrl(512);
+      }
 
       applyLang();
       loadWeekRoster(false);

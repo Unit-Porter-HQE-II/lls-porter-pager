@@ -1,10 +1,12 @@
-// LLS - Porter HQE II Pager — Service Worker (v3)
+// LLS - Porter HQE II Pager — Service Worker (v4)
 // Developed & Maintained by PPK George Chan, Unit Porter HQE II
-const CACHE_NAME = "lls-porter-pager-v3";
+const CACHE_NAME = "lls-porter-pager-v4";
 const STATIC_ASSETS = [
   "./",
   "./index.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./icon-192.png",
+  "./icon-512.png"
 ];
 
 self.addEventListener("install", event => {
