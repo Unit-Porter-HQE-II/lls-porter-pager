@@ -65,7 +65,7 @@
       position: relative;
     }
 
-    /* Built-in ?icons=1 Exporter Helper (Invisible to LLS staff) */
+    /* Built-in ?icons=1 Admin Helper */
     .icon-export-bar {
       background: #0F172A;
       color: #F8FAFC;
@@ -99,7 +99,7 @@
       left: 50%;
       width: calc(100% - 20px);
       max-width: 460px;
-      z-index: 90;
+      z-index: 100;
       background: rgba(15, 23, 42, 0.96);
       color: #F8FAFC;
       border: 1px solid rgba(148, 163, 184, 0.35);
@@ -194,7 +194,7 @@
     .topbar-main {
       background: var(--navy);
       color: #FFFFFF;
-      padding: 11px 12px 9px;
+      padding: 10px 11px 9px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -203,14 +203,14 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       min-width: 0;
       flex: 1;
     }
     .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
       overflow: hidden;
       flex-shrink: 0;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
@@ -218,24 +218,24 @@
     }
     .topbar-main h1 {
       margin: 0;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
-      letter-spacing: 0.15px;
+      letter-spacing: 0.1px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .topbar-sub {
-      font-size: 10.5px;
+      font-size: 10px;
       color: #CBD5E1;
       margin-top: 2px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
     .status-led {
-      width: 8.5px;
-      height: 8.5px;
+      width: 8px;
+      height: 8px;
       border-radius: 999px;
       background: var(--green-led);
       box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.28);
@@ -256,53 +256,82 @@
       50% { transform: scale(1.25); opacity: 0.65; }
     }
 
-    /* 3 Screen-Width Responsive Buttons: Pop & Ring | Guide | Language */
+    /* Header Right Pop & Ring Pill */
+    .hdr-sound-btn {
+      flex-shrink: 0;
+      height: 31px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(52, 211, 153, 0.48);
+      color: #D1FAE5;
+      font-size: 10.8px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .hdr-sound-btn.muted {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #FEE2E2;
+    }
+
+    /* Utility Bar: History | Guide | Language */
     .topbar-util {
       background: var(--navy-dark);
       padding: 7px 10px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       display: grid;
-      grid-template-columns: 1.12fr 0.98fr 0.82fr;
+      grid-template-columns: 1.12fr 1fr 0.78fr;
       gap: 6px;
       width: 100%;
-      container-type: inline-size;
     }
     .top-btn {
       width: 100%;
       min-width: 0;
-      height: clamp(29px, 7.6cqi, 33px);
-      padding: 0 clamp(6px, 2cqi, 10px);
+      height: 32px;
+      padding: 0 8px;
       border-radius: 8px;
       background: rgba(255, 255, 255, 0.11);
       color: #F8FAFC;
       border: 1px solid rgba(255, 255, 255, 0.18);
-      font-size: clamp(10.8px, 2.8cqi, 12px);
+      font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
+      gap: 5px;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
       transition: background 0.15s, border-color 0.15s;
     }
     .top-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .top-btn.hist {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: rgba(252, 211, 77, 0.42);
+      color: #FEF3C7;
+    }
     .top-btn.lang {
       background: rgba(56, 189, 248, 0.18);
       border-color: rgba(125, 211, 252, 0.38);
       color: #E0F2FE;
     }
-    .top-btn.sound-on {
-      background: rgba(16, 185, 129, 0.22);
-      border-color: rgba(52, 211, 153, 0.45);
-      color: #D1FAE5;
-    }
-    .top-btn.sound-off {
-      background: rgba(239, 68, 68, 0.18);
-      border-color: rgba(248, 113, 113, 0.42);
-      color: #FEE2E2;
+    .hist-badge-dot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #EF4444;
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 800;
     }
 
     /* Weekly Schedule Strip Right Below Header */
@@ -370,6 +399,16 @@
       border-color: var(--blue);
       background: var(--blue-bg);
     }
+    .d-missed-dot {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #EF4444;
+      box-shadow: 0 0 0 1.5px #FFFFFF;
+    }
     .today-tag {
       position: absolute;
       top: -7px;
@@ -429,7 +468,9 @@
     .pill-green { background: var(--green-bg); color: var(--green-tx); border: 1px solid var(--green-bd); }
     .pill-amber { background: var(--amber-bg); color: var(--amber-tx); border: 1px solid var(--amber-bd); }
     .pill-blue  { background: var(--blue-bg); color: #1E40AF; border: 1px solid var(--blue-bd); }
+    .pill-red   { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
     .pill-navy  { background: #E2E8F0; color: var(--navy); }
+    .pill-slate { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; }
 
     /* Error Box */
     .err-banner {
@@ -529,7 +570,8 @@
       flex-direction: column;
       gap: 3px;
     }
-    .duty-card:hover { border-color: #94A3B8; background: #FFFFFF; }
+    .duty-card:hover:not(:disabled) { border-color: #94A3B8; background: #FFFFFF; }
+    .duty-card:disabled { cursor: default; opacity: 0.78; }
     .duty-card.selected {
       border-color: var(--green);
       background: var(--green-bg);
@@ -544,6 +586,11 @@
       border-color: var(--blue);
       background: var(--blue-bg);
       box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+    }
+    .duty-card.selected.is-report {
+      border-color: var(--red);
+      background: var(--red-bg);
+      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.16);
     }
     .duty-sess {
       font-size: 10px;
@@ -566,6 +613,7 @@
       font-size: 10.5px;
       font-weight: 700;
       color: #475569;
+      line-height: 1.3;
     }
     .duty-badge {
       font-size: 9px;
@@ -577,6 +625,7 @@
     .duty-badge.ot   { background: #DBEAFE; color: #1E40AF; }
     .duty-badge.cov  { background: #2563EB; color: #FFFFFF; }
     .duty-badge.stby { background: #FEF3C7; color: #92400E; }
+    .duty-badge.off  { background: #FEE2E2; color: #991B1B; }
 
     /* Form Controls */
     .field-lbl {
@@ -664,7 +713,7 @@
     }
     .specify-wrap.standby-mode .field-lbl { color: var(--amber-tx); }
 
-    /* Call Button (Greyed Out When Standby Gate Active) */
+    /* Call Button (Greyed Out When Standby Gate or Upcoming Date Active) */
     .call-btn {
       width: 100%;
       padding: 14px 15px;
@@ -700,8 +749,13 @@
       padding: 7px 10px;
       text-align: center;
     }
+    .gate-hint.upcoming {
+      color: #475569;
+      background: #F1F5F9;
+      border-color: #CBD5E1;
+    }
 
-    /* Live Call Tracker Banner (Clears silently 2.5s after Arrived) */
+    /* Live Call Tracker Banner */
     .tracker-card {
       border-radius: 13px;
       padding: 13px;
@@ -710,10 +764,11 @@
       background: var(--blue-bg);
       transition: opacity 0.35s ease, transform 0.35s ease;
     }
-    .tracker-card.waiting { background: #FFFBEB; border-color: #FCD34D; }
-    .tracker-card.otw     { background: #EFF6FF; border-color: #93C5FD; }
-    .tracker-card.cover   { background: #EEF2FF; border-color: #818CF8; }
-    .tracker-card.arrived { background: #ECFDF5; border-color: #6EE7B7; }
+    .tracker-card.waiting   { background: #FFFBEB; border-color: #FCD34D; }
+    .tracker-card.otw       { background: #EFF6FF; border-color: #93C5FD; }
+    .tracker-card.cover     { background: #EEF2FF; border-color: #818CF8; }
+    .tracker-card.scheduled { background: #EFF6FF; border-color: #60A5FA; }
+    .tracker-card.arrived   { background: #ECFDF5; border-color: #6EE7B7; }
     .tracker-card.fading-out { opacity: 0; transform: translateY(-6px); }
     .tracker-top {
       display: flex;
@@ -762,7 +817,7 @@
     }
     .tm-name { font-size: 11px; font-weight: 800; color: var(--navy); }
 
-    /* Guide Modal */
+    /* Modals */
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -773,14 +828,16 @@
       justify-content: center;
       padding: 14px;
     }
+    .modal-bg.top-layer { z-index: 95; }
+    .modal-bg.lightbox-layer { z-index: 105; }
     .modal-card {
       background: #FFFFFF;
       border-radius: 15px;
-      max-width: 440px;
+      max-width: 450px;
       width: 100%;
-      padding: 16px;
+      padding: 15px;
       box-shadow: 0 22px 46px rgba(0, 0, 0, 0.3);
-      max-height: 88vh;
+      max-height: 89vh;
       overflow-y: auto;
     }
     .modal-hdr {
@@ -790,7 +847,7 @@
       gap: 8px;
       margin-bottom: 10px;
     }
-    .modal-hdr h3 { margin: 0; font-size: 15.5px; color: var(--navy); }
+    .modal-hdr h3 { margin: 0; font-size: 15px; font-weight: 800; color: var(--navy); }
     .modal-close {
       width: 32px;
       height: 32px;
@@ -801,7 +858,468 @@
       font-size: 15px;
       font-weight: 800;
       cursor: pointer;
+      flex-shrink: 0;
     }
+
+    /* Linen Weighing History Modal: 2-Tab Switcher (By Date | Pending) */
+    .hist-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      background: #F1F5F9;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 11px;
+    }
+    .hist-tab-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      border-radius: 7px;
+      padding: 8px 4px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .hist-tab-btn.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(15, 41, 66, 0.22);
+    }
+    .hist-tab-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #F59E0B;
+      color: #0F172A;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .hist-nav-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+    .hist-arrow-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: #F8FAFC;
+      color: var(--navy);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .hist-date-box {
+      flex: 1;
+      position: relative;
+      border: 1.5px solid var(--border);
+      background: #F8FAFC;
+      border-radius: 9px;
+      padding: 7px 10px;
+      text-align: center;
+      cursor: pointer;
+    }
+    .hist-date-main { font-size: 13px; font-weight: 800; color: var(--navy); }
+    .hist-date-sub { font-size: 10px; font-weight: 700; color: #64748B; }
+    .hist-date-native {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+    .hist-swipe-stage { touch-action: pan-y; }
+
+    .hist-loading-pill {
+      text-align: center;
+      padding: 16px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .hist-remark-banner {
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 9px;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hist-remark-banner.missed {
+      background: var(--red-bg);
+      border: 1.5px solid var(--red-bd);
+      color: #991B1B;
+    }
+    .hist-remark-banner.scheduled {
+      background: var(--blue-bg);
+      border: 1.5px solid var(--blue-bd);
+      color: #1E40AF;
+    }
+    .hist-remark-banner.stamped {
+      background: var(--green-bg);
+      border: 1.5px solid var(--green-bd);
+      color: var(--green-tx);
+    }
+    .hist-banner-cancel {
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(220, 38, 38, 0.35);
+      background: #FFFFFF;
+      color: #DC2626;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .hist-report-toggle {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px dashed #DC2626;
+      background: var(--red-bg);
+      color: #991B1B;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .hist-report-toggle.active {
+      border-style: solid;
+      background: #DC2626;
+      color: #FFFFFF;
+    }
+
+    .hist-photo-card {
+      background: #F8FAFC;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin: 10px 0;
+    }
+    .photo-pick-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 4px;
+    }
+    .photo-pick-btn {
+      position: relative;
+      overflow: hidden;
+      border: 1.5px dashed #94A3B8;
+      background: #FFFFFF;
+      border-radius: 9px;
+      padding: 10px 6px;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--navy);
+      cursor: pointer;
+    }
+    .photo-pick-btn input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+    .hist-thumb-row {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 7px;
+    }
+    .hist-thumb-item {
+      position: relative;
+      width: 80px;
+      height: 60px;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+    }
+    .hist-thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: pointer;
+      display: block;
+    }
+    .hist-thumb-del {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 19px;
+      height: 19px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(220, 38, 38, 0.92);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Log History Section Below Linen Weighing History */
+    .hist-log-wrap {
+      margin-top: 13px;
+      padding: 11px;
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+    }
+    .hist-log-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--navy);
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+    }
+    .log-filter-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 9px;
+    }
+    .log-filter-chip {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: #475569;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 10.8px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .log-filter-chip.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+    .hist-log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .hist-log-empty {
+      background: #FFFFFF;
+      border: 1px dashed var(--border);
+      border-radius: 9px;
+      padding: 12px;
+      text-align: center;
+      font-size: 11.5px;
+      color: #64748B;
+      font-weight: 600;
+    }
+    .hist-log-item {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+    }
+    .hist-log-item.is-missed    { border-left: 3px solid var(--red); }
+    .hist-log-item.is-scheduled { border-left: 3px solid var(--blue); }
+    .hist-log-item.is-done      { border-left: 3px solid var(--green); }
+    .hist-log-item.is-cancelled { border-left: 3px solid #94A3B8; opacity: 0.84; }
+    .hist-log-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+    .hist-log-who { font-weight: 800; color: #0F172A; }
+    .hist-log-msg { color: #1E293B; font-weight: 700; line-height: 1.35; }
+    .hist-log-meta {
+      margin-top: 3px;
+      font-size: 10.2px;
+      color: #64748B;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Pending Tab Cards */
+    .wait-list { display: flex; flex-direction: column; gap: 9px; }
+    .wait-empty {
+      background: #F8FAFC;
+      border: 1.5px dashed var(--border);
+      border-radius: 11px;
+      padding: 24px 14px;
+      text-align: center;
+      color: #64748B;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .wait-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border);
+      border-left: 4px solid var(--amber);
+      border-radius: 11px;
+      padding: 10px 11px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+    .wait-card.is-missed    { border-left-color: var(--red); }
+    .wait-card.is-scheduled { border-left-color: var(--blue); background: #F8FAFF; }
+    .wait-card.is-otw       { border-left-color: var(--green); }
+    .wait-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 5px;
+    }
+    .wait-card-title { font-size: 12px; font-weight: 800; color: #0F172A; }
+    .wait-card-msg { font-size: 11.5px; font-weight: 700; color: #334155; line-height: 1.38; }
+    .wait-card-slot {
+      margin-top: 5px;
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-bd);
+      color: #1E40AF;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .wait-card-meta {
+      margin-top: 5px;
+      font-size: 10.5px;
+      color: #64748B;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .wait-actions {
+      margin-top: 8px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .wait-act-btn {
+      flex: 1;
+      min-width: 84px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--navy);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .wait-act-btn.nudge  { background: var(--blue-bg); border-color: var(--blue-bd); color: #1E40AF; }
+    .wait-act-btn.done   { background: var(--green-bg); border-color: var(--green-bd); color: var(--green-tx); }
+    .wait-act-btn.cancel { background: var(--red-bg); border-color: var(--red-bd); color: var(--red); }
+
+    /* Confirm Missed Stamp Modal */
+    .confirm-summary {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: #1E293B;
+      line-height: 1.55;
+      margin-bottom: 12px;
+    }
+    .btn-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-edit {
+      padding: 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--navy);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-send-red {
+      padding: 11px;
+      border-radius: 10px;
+      border: none;
+      background: #DC2626;
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-send-red:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Photo Zoom Lightbox */
+    .lb-img-wrap {
+      background: #0F172A;
+      border-radius: 10px;
+      overflow: hidden;
+      height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 8px;
+    }
+    .lb-img-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      transition: transform 0.16s ease;
+    }
+    .lb-zoom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .lb-zbtn {
+      padding: 5px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Guide Blocks */
     .guide-block {
       background: #F8FAFC;
       border: 1px solid #E2E8F0;
@@ -812,15 +1330,8 @@
       color: #334155;
       line-height: 1.5;
     }
-    .guide-block h4 {
-      margin: 0 0 5px;
-      font-size: 13px;
-      color: var(--navy);
-    }
-    .guide-block ul, .guide-block ol {
-      margin: 0;
-      padding-left: 18px;
-    }
+    .guide-block h4 { margin: 0 0 5px; font-size: 13px; color: var(--navy); }
+    .guide-block ul, .guide-block ol { margin: 0; padding-left: 18px; }
     .guide-block li { margin-bottom: 4px; }
 
     /* Smart Auto-Popup: Install / Add to Home Screen Bottom Sheet */
@@ -835,10 +1346,7 @@
       padding: 12px;
       animation: fadeBgIn 0.22s ease-out;
     }
-    @keyframes fadeBgIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
-    }
+    @keyframes fadeBgIn { from { opacity: 0; } to { opacity: 1; } }
     .install-sheet {
       background: #FFFFFF;
       border-radius: 18px;
@@ -868,23 +1376,9 @@
       box-shadow: 0 4px 12px rgba(15, 41, 66, 0.26);
       border: 1px solid rgba(15, 41, 66, 0.15);
     }
-    .install-title-wrap {
-      min-width: 0;
-      flex: 1;
-    }
-    .install-title {
-      margin: 0;
-      font-size: 14.5px;
-      font-weight: 800;
-      color: var(--navy);
-      line-height: 1.25;
-    }
-    .install-sub {
-      margin: 3px 0 0;
-      font-size: 12px;
-      color: var(--slate);
-      line-height: 1.38;
-    }
+    .install-title-wrap { min-width: 0; flex: 1; }
+    .install-title { margin: 0; font-size: 14.5px; font-weight: 800; color: var(--navy); line-height: 1.25; }
+    .install-sub { margin: 3px 0 0; font-size: 12px; color: var(--slate); line-height: 1.38; }
     .install-inapp-warn {
       background: var(--amber-bg);
       border: 1px solid var(--amber-bd);
@@ -928,10 +1422,7 @@
       font-size: 13px;
       font-weight: 800;
     }
-    .install-actions {
-      display: flex;
-      gap: 8px;
-    }
+    .install-actions { display: flex; gap: 8px; }
     .install-primary-btn {
       flex: 1.5;
       padding: 12px 14px;
@@ -944,7 +1435,6 @@
       cursor: pointer;
       box-shadow: 0 5px 14px rgba(5, 150, 105, 0.26);
     }
-    .install-primary-btn:active { transform: scale(0.98); }
     .install-later-btn {
       flex: 1;
       padding: 12px 12px;
@@ -978,6 +1468,10 @@
       border-radius: 50%;
       animation: spin 0.7s linear infinite;
     }
+    .spinner-dark {
+      border-color: rgba(15, 41, 66, 0.2);
+      border-top-color: var(--navy);
+    }
     @keyframes spin { to { transform: rotate(360deg); } }
 
     .toast {
@@ -992,7 +1486,7 @@
       font-size: 12px;
       font-weight: 700;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
-      z-index: 100;
+      z-index: 120;
       max-width: 92vw;
       text-align: center;
     }
@@ -1023,7 +1517,7 @@
       </div>
     </div>
 
-    <!-- Sticky App Header + 3 Screen-Width Responsive Buttons -->
+    <!-- Sticky App Header (Pop & Ring on Right) + Utility Bar (History | Guide | BM) -->
     <div class="topbar-wrap">
       <div class="topbar-main">
         <div class="brand">
@@ -1036,12 +1530,16 @@
             </div>
           </div>
         </div>
+        <button type="button" id="soundToggleBtn" class="hdr-sound-btn" onclick="toggleSound()">
+          <span id="soundToggleLbl">🔔 Pop &amp; Ring</span>
+        </button>
       </div>
 
-      <!-- 3 Screen-Width Responsive Buttons: Pop & Ring | Guide | Language -->
+      <!-- Utility Bar: History | Guide | Language -->
       <div class="topbar-util">
-        <button type="button" id="soundToggleBtn" class="top-btn sound-on" onclick="toggleSound()">
-          <span id="soundToggleLbl">🔔 Pop &amp; Ring</span>
+        <button type="button" id="histTopBtn" class="top-btn hist" onclick="openHistoryModal(null, false, 'DATE')">
+          <span id="histTopLbl">🕒 History</span>
+          <span id="histCountDot" class="hist-badge-dot hidden">0</span>
         </button>
         <button type="button" id="guideTopBtn" class="top-btn" onclick="openGuideModal()">📖 Guide</button>
         <button type="button" id="langTopBtn" class="top-btn lang" onclick="toggleLang()">🌐 BM</button>
@@ -1061,7 +1559,7 @@
     </div>
 
     <div class="wrap">
-      <!-- Optional ?icons=1 Exporter & Install Readiness Checker (Only shown when URL has ?icons=1) -->
+      <!-- Optional ?icons=1 Exporter & Install Readiness Checker -->
       <div id="iconExportBar" class="icon-export-bar hidden">
         <div style="font-size:12.5px; font-weight:800;">🎨 Admin PNG Icon Downloader &amp; Install Checker</div>
         <div style="font-size:11.5px; color:#CBD5E1; margin-top:2px;">1. Download &amp; upload both PNGs to <b>lls-porter-pager</b> if missing:</div>
@@ -1076,7 +1574,7 @@
       <!-- Connection / API Error Banner -->
       <div id="errBanner" class="err-banner hidden"></div>
 
-      <!-- Live Tracker Banner (Appears while a call is active; clears silently 2.5s after Arrived) -->
+      <!-- Live Tracker Banner (Clears silently 2.5s after Arrived / Stamp Done) -->
       <div id="trackerCard" class="tracker-card hidden"></div>
 
       <!-- Card 1: Today's Linen Duty -->
@@ -1086,7 +1584,7 @@
           <span id="dutyDateBadge" class="pill pill-navy">Loading...</span>
         </div>
 
-        <!-- Contingency Team Block (Shown on Contingency Team days) -->
+        <!-- Contingency Team Block -->
         <div id="contingencyBox" class="cont-box hidden"></div>
 
         <!-- AM & PM Session Cards -->
@@ -1100,10 +1598,10 @@
           <span id="activeTargetPill" class="pill pill-amber">Standby</span>
         </div>
 
-        <label id="lblCaller" class="field-lbl">YOUR NAME (LLS STAFF)</label>
+        <label id="lblCaller" class="field-lbl">YOUR NAME (LLS PORTER)</label>
         <div id="callerRow" class="chip-row"></div>
         <div id="callerOtherWrap" class="hidden">
-          <input id="callerOtherInp" type="text" class="text-inp" placeholder="Type LLS staff name..." oninput="this.value=this.value.toUpperCase(); updateCallButtonState();">
+          <input id="callerOtherInp" type="text" class="text-inp" placeholder="Type LLS Porter name..." oninput="this.value=this.value.toUpperCase(); updateCallButtonState();">
         </div>
 
         <label id="lblQuickMsg" class="field-lbl">QUICK MESSAGE</label>
@@ -1114,7 +1612,7 @@
           <button type="button" id="qBtnOther" class="quick-btn" onclick="selectQuickMsg('OTHER')">✏️ Other: (please specify)</button>
         </div>
 
-        <!-- Specify Message Fill-In Tab (Shown ONLY when "Other" is tapped) -->
+        <!-- Specify Message Fill-In Tab -->
         <div id="otherNoteWrap" class="specify-wrap hidden">
           <label id="lblOtherNote" class="field-lbl">SPECIFY MESSAGE</label>
           <input id="otherNoteInp" type="text" class="text-inp" placeholder="Type your message..." oninput="updateCallButtonState()">
@@ -1134,6 +1632,133 @@
     </div>
   </div>
 
+  <!-- Linen Weighing History Modal (By Date + Log History Below | Pending) -->
+  <div id="historyModal" class="modal-bg hidden" onclick="if(event.target.id==='historyModal') closeModal('historyModal')">
+    <div class="modal-card">
+      <div class="modal-hdr">
+        <h3 id="histModalTitle">🕒 Linen Weighing History</h3>
+        <button type="button" class="modal-close" onclick="closeModal('historyModal')" aria-label="Close">✕</button>
+      </div>
+
+      <!-- 2-Tab Switcher: By Date | Pending -->
+      <div class="hist-tabs">
+        <button type="button" id="tabBtnDate" class="hist-tab-btn active" onclick="switchHistoryTab('DATE')">
+          <span id="tabLblDate">📅 By Date</span>
+        </button>
+        <button type="button" id="tabBtnPending" class="hist-tab-btn" onclick="switchHistoryTab('PENDING')">
+          <span id="tabLblPending">⏳ Pending</span>
+          <span id="tabPendingBadge" class="hist-tab-badge hidden">0</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: BY DATE (Roster + Missed Stamp + Log History Below) -->
+      <div id="histPaneDate">
+        <div class="hist-nav-bar">
+          <button type="button" class="hist-arrow-btn" onclick="stepHistoryDay(-1)" aria-label="Previous day">◀</button>
+          <div class="hist-date-box" onclick="openHistoryDatePicker()">
+            <div id="histDateMain" class="hist-date-main">Loading...</div>
+            <div id="histDateSub" class="hist-date-sub">Swipe ◀ ▶ or tap to pick date</div>
+            <input id="histDateNative" class="hist-date-native" type="date" onclick="event.stopPropagation()" onchange="onHistoryDatePicked(this.value)">
+          </div>
+          <button type="button" class="hist-arrow-btn" onclick="stepHistoryDay(1)" aria-label="Next day">▶</button>
+        </div>
+
+        <div id="histSwipeStage" class="hist-swipe-stage">
+          <div id="histLoadingBox" class="hist-loading-pill hidden">
+            <span class="spinner spinner-dark"></span>
+            <span id="histLoadingTxt">Loading date...</span>
+          </div>
+
+          <div id="histDateContent">
+            <div id="histRemarkBanner" class="hist-remark-banner hidden"></div>
+
+            <button type="button" id="histReportToggleBtn" class="hist-report-toggle" onclick="toggleHistoryReportMode()">
+              ⚠️ Report Missed Stamp on This Date
+            </button>
+
+            <div id="histContBox" class="cont-box hidden"></div>
+            <div id="histDutyGrid" class="duty-grid"></div>
+
+            <!-- Missed Stamp Form (Attach Photo + Details + Send) -->
+            <div id="histReportForm" class="hidden">
+              <div class="hist-photo-card">
+                <label id="lblHistPhoto" class="field-lbl">ATTACH PHOTO TO SPECIFY PROBLEM</label>
+                <div class="photo-pick-row">
+                  <div class="photo-pick-btn">
+                    📸 <span id="lblHistCam">Take Photo</span>
+                    <input type="file" accept="image/*" capture="environment" onchange="handleHistPhotoUpload(this)">
+                  </div>
+                  <div class="photo-pick-btn">
+                    🖼️ <span id="lblHistGal">From Gallery</span>
+                    <input type="file" accept="image/*" multiple onchange="handleHistPhotoUpload(this)">
+                  </div>
+                </div>
+                <div id="histThumbRow" class="hist-thumb-row"></div>
+              </div>
+
+              <label id="lblHistNote" class="field-lbl">SPECIFY DETAILS</label>
+              <input id="histNoteInp" type="text" class="text-inp" placeholder="Type details...">
+
+              <button type="button" id="histSendBtn" class="call-btn" onclick="openMissedStampConfirm()">
+                🔔 Send Missed Stamp Report
+              </button>
+              <div id="histGateHint" class="gate-hint hidden"></div>
+            </div>
+
+            <!-- Log History for Selected Date Directly Below -->
+            <div id="histDayLogWrap" class="hist-log-wrap">
+              <div class="hist-log-hdr">
+                <span id="dayLogCardTitle">📜 LOG HISTORY (0)</span>
+                <span id="dayLogDatePill" class="pill pill-slate"></span>
+              </div>
+              <div id="dayLogFilterBar" class="log-filter-row"></div>
+              <div id="dayLogList" class="hist-log-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: PENDING -->
+      <div id="histPanePending" class="hidden">
+        <div id="pendingListWrap" class="wait-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Missed Stamp Report Modal (Edit / Send) -->
+  <div id="confirmStampModal" class="modal-bg top-layer hidden" onclick="if(event.target.id==='confirmStampModal') closeModal('confirmStampModal')">
+    <div class="modal-card">
+      <div class="modal-hdr">
+        <h3 id="cmStampTitle">⚠️ Confirm Missed Stamp Report</h3>
+        <button type="button" class="modal-close" onclick="closeModal('confirmStampModal')" aria-label="Close">✕</button>
+      </div>
+      <div id="cmStampBody" class="confirm-summary"></div>
+      <div class="btn-row2">
+        <button type="button" id="cmStampEditBtn" class="btn-edit" onclick="closeModal('confirmStampModal')">✏️ Edit</button>
+        <button type="button" id="cmStampSendBtn" class="btn-send-red" onclick="confirmSendMissedStamp()">🔔 Send</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Zoom Lightbox -->
+  <div id="lightboxModal" class="modal-bg lightbox-layer hidden" onclick="if(event.target.id==='lightboxModal') closeModal('lightboxModal')">
+    <div class="modal-card">
+      <div class="modal-hdr">
+        <h3 id="lbTitle">🔍 Photo View</h3>
+        <button type="button" class="modal-close" onclick="closeModal('lightboxModal')" aria-label="Close">✕</button>
+      </div>
+      <div class="lb-img-wrap">
+        <img id="lbImg" src="" alt="CLI Form Photo">
+      </div>
+      <div class="lb-zoom-bar">
+        <button type="button" class="lb-zbtn" onclick="stepLbZoom(-0.5)">−</button>
+        <span id="lbZoomPct" style="font-size:12px;font-weight:800;min-width:46px;text-align:center;">100%</span>
+        <button type="button" class="lb-zbtn" onclick="stepLbZoom(0.5)">+</button>
+        <button type="button" class="lb-zbtn" onclick="setLbZoom(1)">Reset</button>
+      </div>
+    </div>
+  </div>
+
   <!-- User Guide Modal -->
   <div id="guideModal" class="modal-bg hidden" onclick="if(event.target.id==='guideModal') closeModal('guideModal')">
     <div class="modal-card">
@@ -1145,7 +1770,7 @@
     </div>
   </div>
 
-  <!-- Smart Auto-Popup: Install / Add to Home Screen (Hidden automatically once installed) -->
+  <!-- Smart Auto-Popup: Install / Add to Home Screen -->
   <div id="installModal" class="install-sheet-bg hidden" onclick="if(event.target.id==='installModal') dismissInstallPopup()">
     <div class="install-sheet">
       <div class="install-head">
@@ -1164,17 +1789,17 @@
 
   <script>
     // =========================================================================
-    // LIVE BACKEND ENDPOINT (SHEET 1 TELEGRAM WEB APP /exec URL)
+    // LIVE BACKEND ENDPOINT (SHEET 1 WEB APP /exec URL)
     // =========================================================================
     const PAGER_API_URL = "https://script.google.com/macros/s/AKfycbwZ_w4drX8EgZpiXtg0rgQMYS3KJtZ8vAZQERstzphL6IAIGxFkGkT-w6eCrAq6ZBhbKQ/exec";
 
-    const LLS_STAFF = ["SARA", "FREDO", "ELVEN", "AMIZUL"];
+    const LLS_PORTERS = ["SARA", "FREDO", "ELVEN", "AMIZUL"];
     const KEY_LANG           = "lls_porter_pager_lang_v1";
     const KEY_SOUND          = "lls_porter_pager_sound_v1";
     const KEY_CALLER         = "lls_porter_pager_caller_v1";
     const KEY_INSTALLED      = "lls_porter_pager_installed_v1";
     const KEY_INSTALL_SNOOZE = "lls_porter_pager_install_snooze_v1";
-    const INSTALL_SNOOZE_MS  = 12 * 60 * 60 * 1000; // 12-hour snooze after tapping "Not Now"
+    const INSTALL_SNOOZE_MS  = 12 * 60 * 60 * 1000;
 
     let deferredInstallPrompt = null;
     let installCheckTimer = null;
@@ -1182,19 +1807,20 @@
     // =========================================================================
     // CUSTOM LINEN & PAGER APP ICON SVG + PNG RENDERER
     // =========================================================================
-    function buildLinenPagerIconSvg() {
+    function buildLinenPagerIconSvg(uid) {
+      const id = uid || "i1";
       return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="100%" height="100%">
         <defs>
-          <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+          <linearGradient id="bg_${id}" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#0F2942"/>
             <stop offset="100%" stop-color="#071728"/>
           </linearGradient>
-          <linearGradient id="scrGrad" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id="scr_${id}" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#34D399"/>
             <stop offset="100%" stop-color="#059669"/>
           </linearGradient>
         </defs>
-        <rect width="120" height="120" rx="26" fill="url(#bgGrad)"/>
+        <rect width="120" height="120" rx="26" fill="url(#bg_${id})"/>
         <path d="M77 25 A16 16 0 0 1 95 43" fill="none" stroke="#38BDF8" stroke-width="4.5" stroke-linecap="round"/>
         <path d="M79 14 A28 28 0 0 1 106 41" fill="none" stroke="#38BDF8" stroke-width="4" stroke-linecap="round" opacity="0.62"/>
         <rect x="16" y="68" width="56" height="16" rx="6" fill="#CBD5E1"/>
@@ -1202,7 +1828,7 @@
         <rect x="16" y="40" width="56" height="16" rx="6" fill="#FFFFFF"/>
         <path d="M24 48 H64" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round"/>
         <rect x="48" y="48" width="56" height="46" rx="12" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
-        <rect x="56" y="56" width="40" height="18" rx="4.5" fill="url(#scrGrad)"/>
+        <rect x="56" y="56" width="40" height="18" rx="4.5" fill="url(#scr_${id})"/>
         <circle cx="65" cy="83" r="3.5" fill="#94A3B8"/>
         <circle cx="76" cy="83" r="3.5" fill="#94A3B8"/>
         <rect x="85" y="79.5" width="11" height="7" rx="3.5" fill="#38BDF8"/>
@@ -1304,6 +1930,7 @@
         subRoster: "Live Roster Sync • Unit Porter HQE II",
         soundOn: "🔔 Pop & Ring",
         soundOff: "🔇 Muted",
+        histBtn: "🕒 History",
         guideBtn: "📖 Guide",
         langBtn: "🌐 BM",
         weekPrefix: "📅 Weekly Schedule",
@@ -1317,6 +1944,7 @@
         sendCardTitle: "2. SEND LINEN CALL",
         contTitle: "🛡️ CONTINGENCY TEAM — LINEN VERIFICATION",
         contCoveredBy: txt => `🔄 Covered by Unit Porter (${txt})`,
+        contPersonalTag: "📞 Contact Personally",
         amSession: "☀️ AM SESSION",
         pmSession: "🌤️ PM SESSION",
         standbyName: "Standby On-Duty Porter",
@@ -1327,7 +1955,7 @@
         otBadge: "OT",
         wbfBadge: "WBF",
         stbyBadge: "Standby",
-        lblCaller: "YOUR NAME (LLS STAFF)",
+        lblCaller: "YOUR NAME (LLS PORTER)",
         otherStaff: "+ OTHERS",
         lblQuickMsg: "QUICK MESSAGE",
         qReady: "🧺 Linen Ready",
@@ -1340,15 +1968,71 @@
         phOtherNoteStandby: "Specify reason for standby porter...",
         callBtnNamed: (ppkName, sess) => `🔔 Call ${ppkName} (${sess})`,
         callBtnStandby: sess => sess ? `🔔 Call Standby Porter (${sess})` : "🔔 Call On-Duty Porter",
+        callBtnUpcoming: "🔒 Upcoming Date",
+        upcomingHint: dmy => `Upcoming schedule (${dmy}) — calling unlocks on that day.`,
         sendingBtn: "Sending Call...",
+        sendingReportBtn: "Sending Report...",
         gateNeedSession: "Step 1: Select AM or PM Standby above, then tap Other: (please specify).",
         gateNeedOther: "Step 2: Tap 'Other: (please specify)' to enter your note in Specify Message.",
         gateNeedNote: "Step 3: Enter a note in Specify Message above to unlock calling.",
-        needCallerText: "Select or enter your LLS staff name first.",
+        needCallerText: "Select or enter your LLS Porter name first.",
         needOtherText: "Please type your specified message first.",
         tmCap: "Developed & Maintained by",
         guideTitle: "📖 LLS - Porter HQE II Pager Guide",
-        trackerWaitTitle: "🟡 Call Sent — Waiting for Response",
+        histTitle: "🕒 Linen Weighing History",
+        tabByDate: "📅 By Date",
+        tabPending: "⏳ Pending",
+        histLoading: "Loading date...",
+        histSwipeSub: "Swipe ◀ ▶ or tap to pick date",
+        histReportBtnOff: "⚠️ Report Missed Stamp on This Date",
+        histReportBtnOn: "✕ Cancel Missed Stamp Report",
+        histSelectPorter: "Tap an AM or PM Porter above to select who missed the stamp.",
+        histTapToSelect: "Tap to select for Missed Stamp",
+        histSelectedTap: "Selected • Tap again to unselect",
+        histOffToday: (code, next) => `🟡 Off Today (${code}) • Next: ${next}`,
+        histPersonalOnly: "Personal signature required",
+        histLblPhoto: "ATTACH PHOTO TO SPECIFY PROBLEM",
+        histCam: "Take Photo",
+        histGal: "From Gallery",
+        histLblNote: "SPECIFY DETAILS",
+        histPhNote: "Type details...",
+        histSendBtn: "🔔 Send Missed Stamp Report",
+        histCancelReportBtn: "✕ Cancel",
+        histCancelToast: "Cancelled — Missed Stamp indicator cleared.",
+        dayLogTitle: n => `📜 LOG HISTORY (${n})`,
+        dayLogEmpty: dmy => `No calls or stamp logs recorded for ${dmy}.`,
+        pendingEmpty: "✅ No pending calls or Missed Stamp reports right now.",
+        waitRemindBtn: "🔔 Remind",
+        waitDoneCallBtn: "✅ Mark Arrived",
+        waitDoneStampBtn: "✅ Stamp Done",
+        waitResolvedToast: "Marked completed — indicators updated!",
+        waitRemindedToast: "Reminder sent to Unit Porter!",
+        waitOpenDateBtn: "📅 Open Date",
+        waitTypeMissed: (dmy, sess) => `⚠️ MISSED STAMP • ${dmy} (${sess})`,
+        waitTypeCall: (dmy, sess) => `🧺 LINEN CALL • ${dmy} (${sess})`,
+        logFilterAll: "All",
+        logFilterCalls: "🧺 Calls",
+        logFilterMissed: "⚠️ Missed Stamp",
+        logFilterDone: "✅ Completed",
+        logFilterCancelled: "❌ Cancelled",
+        logEmptyFiltered: "No log entries on this date match this filter.",
+        logFrom: caller => `From: LLS PORTER ${caller}`,
+        logStampedStampMsg: (dmy, sess, note) => `Stamped CLI Form (${dmy} • ${sess})${note ? " — " + note : ""}`,
+        logScheduledStampMsg: (dmy, sess, note) => `Scheduled Stamp (${dmy} • ${sess})${note ? " — " + note : ""}`,
+        logCancelledStampMsg: (dmy, sess, note) => `Cancelled stamp report (${dmy} • ${sess})${note ? " — " + note : ""}`,
+        logStatPending: "🟡 Pending",
+        logStatFinishing: "⏳ Finishing",
+        logStatOtw: "🚶 On The Way",
+        logStatCover: "🔄 Covering",
+        logStatScheduled: "📅 Scheduled",
+        logStatArrived: "✅ Arrived",
+        logStatStamped: "✅ Stamp Done",
+        logStatCancelled: "❌ Cancelled",
+        cmStampTitle: "⚠️ Confirm Missed Stamp Report",
+        cmEdit: "✏️ Edit",
+        cmSend: "🔔 Send",
+        trackerWaitTitle: "🟡 Call Sent — Pending Response",
+        trackerMissedPendingTitle: dmy => `⚠️ MISSED STAMP (${dmy}) — Pending`,
         trackerWaitSub: (target, msg, tm) => `Sent to ${target} • "${msg}" (${tm})`,
         trackerFinTitle: name => `⏳ ${name} is Finishing a Task`,
         trackerFinSub: tm => `Saw your call (${tm}) — heading to LLS right after, or another porter can cover.`,
@@ -1356,8 +2040,12 @@
         trackerOtwSub: tm => `Confirmed at ${tm} — heading to LLS now.`,
         trackerCovTitle: name => `🔄 ${name} is Covering & On The Way`,
         trackerCovSub: tm => `Stepped in to cover at ${tm} — heading to LLS now.`,
+        trackerSchedTitle: (name, slot) => `📅 ${name} Scheduled for Stamp`,
+        trackerSchedSub: (slot, tm) => `Available to stamp & sign: ${slot} (confirmed at ${tm}).`,
         trackerArrTitle: name => `✅ ${name} Arrived at LLS`,
         trackerArrSub: tm => `Confirmed arrival at ${tm}.`,
+        trackerStampDoneTitle: name => `✅ ${name} Completed Stamp`,
+        trackerStampDoneSub: tm => `CLI form stamped & verified at ${tm}.`,
         cancelBtn: "✕ Cancel Call",
         coverBannerTitle: (ppkName, scopeLbl) => `🔄 ${ppkName} is covering ${scopeLbl} Linen Weighing`,
         coverBannerMsg: "Emergency coverage updated by Unit Porter — ready to call.",
@@ -1368,12 +2056,11 @@
         instBtnLater: "Not Now",
         instBtnGotIt: "Got It",
         instInstalledToast: "✅ App installed on your Home Screen!",
-        instInAppWarn: "⚠️ Opened inside WhatsApp/Telegram? Tap ⋮ or Open in Chrome / Safari first to install.",
+        instInAppWarn: "⚠️ Opened inside an in-app browser? Tap ⋮ or Open in Chrome / Safari first to install.",
         instIosStep1: "Tap the <b>Share</b> icon at the bottom/top of Safari.",
         instIosStep2: "Scroll down and tap <b>Add to Home Screen</b>, then tap <b>Add</b>.",
         instAndStep1: "Tap the browser menu <b>⋮</b> at the top right.",
         instAndStep2: "Tap <b>Install app</b> or <b>Add to Home screen</b>.",
-        guideOpenInstall: "📲 Show Install / Add to Home Screen Prompt",
         guideHtml: `
           <div class="guide-block">
             <h4>1. How to Call a Linen Porter</h4>
@@ -1384,15 +2071,22 @@
             </ol>
           </div>
           <div class="guide-block">
-            <h4>2. Contingency Team Days</h4>
+            <h4>2. Linen Weighing History &amp; Pending</h4>
             <ul>
-              <li>On Contingency Team days, the respective hospital unit handles linen verification.</li>
-              <li>If a Standby Unit Porter is urgently needed, select <b>AM</b> or <b>PM Standby</b>, tap <b>Other: (please specify)</b>, and type the reason in <b>Specify Message</b> to unlock calling.</li>
-              <li>If a Unit Porter took over emergency coverage, their name appears automatically and calling unlocks immediately.</li>
+              <li>Tap <b>🕒 History</b> and swipe left/right (or tap the date) to check any day's Linen Porter and view that day's <b>Log History</b> below.</li>
+              <li>Tap <b>Report Missed Stamp on This Date</b>, select the AM or PM Porter, attach a photo of the CLI form, and confirm <b>Send</b>.</li>
+              <li>Use the <b>⏳ Pending</b> tab to track, remind, mark done, or cancel open calls and missed stamp reports.</li>
             </ul>
           </div>
           <div class="guide-block">
-            <h4>3. Add Shortcut to Phone Home Screen</h4>
+            <h4>3. Contingency Team Days</h4>
+            <ul>
+              <li>On Contingency Team days, contact the respective hospital unit personally for regular verification or missed stamps.</li>
+              <li>If a Standby Unit Porter is urgently needed, select <b>AM</b> or <b>PM Standby</b>, tap <b>Other: (please specify)</b>, and type the reason in <b>Specify Message</b>.</li>
+            </ul>
+          </div>
+          <div class="guide-block">
+            <h4>4. Add Shortcut to Phone Home Screen</h4>
             <ul>
               <li><b>iPhone (Safari):</b> Tap <b>Share (⬆️)</b> → <b>Add to Home Screen</b>.</li>
               <li><b>Android (Chrome):</b> Tap <b>Menu (⋮)</b> → <b>Install app</b> / <b>Add to Home screen</b>.</li>
@@ -1406,6 +2100,7 @@
         subRoster: "Jadual Langsung • Unit Porter HQE II",
         soundOn: "🔔 Pop & Ring",
         soundOff: "🔇 Senyap",
+        histBtn: "🕒 Sejarah",
         guideBtn: "📖 Panduan",
         langBtn: "🌐 EN",
         weekPrefix: "📅 Jadual Mingguan",
@@ -1419,6 +2114,7 @@
         sendCardTitle: "2. HANTAR PANGGILAN LINEN",
         contTitle: "🛡️ PASUKAN KONTINGENSI — VERIFIKASI LINEN",
         contCoveredBy: txt => `🔄 Diganti oleh Unit Porter (${txt})`,
+        contPersonalTag: "📞 Hubungi Terus",
         amSession: "☀️ SESI AM",
         pmSession: "🌤️ SESI PM",
         standbyName: "Porter Standby Bertugas",
@@ -1429,7 +2125,7 @@
         otBadge: "OT",
         wbfBadge: "WBF",
         stbyBadge: "Standby",
-        lblCaller: "NAMA ANDA (STAF LLS)",
+        lblCaller: "NAMA ANDA (PORTER LLS)",
         otherStaff: "+ LAIN-LAIN",
         lblQuickMsg: "MESEJ PANTAS",
         qReady: "🧺 Linen Sedia",
@@ -1442,15 +2138,71 @@
         phOtherNoteStandby: "Nyatakan sebab perlukan porter standby...",
         callBtnNamed: (ppkName, sess) => `🔔 Panggil ${ppkName} (${sess})`,
         callBtnStandby: sess => sess ? `🔔 Panggil Porter Standby (${sess})` : "🔔 Panggil Porter Bertugas",
+        callBtnUpcoming: "🔒 Tarikh Akan Datang",
+        upcomingHint: dmy => `Jadual akan datang (${dmy}) — panggilan hanya dibuka pada hari tersebut.`,
         sendingBtn: "Menghantar Panggilan...",
+        sendingReportBtn: "Menghantar Laporan...",
         gateNeedSession: "Langkah 1: Pilih AM atau PM Standby di atas, kemudian tekan Lain-lain: (sila nyatakan).",
         gateNeedOther: "Langkah 2: Tekan 'Lain-lain: (sila nyatakan)' untuk mengisi nota dalam Nyatakan Mesej.",
         gateNeedNote: "Langkah 3: Masukkan nota dalam Nyatakan Mesej di atas untuk mengaktifkan panggilan.",
-        needCallerText: "Pilih atau masukkan nama staf LLS terlebih dahulu.",
+        needCallerText: "Pilih atau masukkan nama Porter LLS terlebih dahulu.",
         needOtherText: "Sila nyatakan mesej anda terlebih dahulu.",
         tmCap: "Dibangunkan & Diselenggara oleh",
         guideTitle: "📖 Panduan LLS - Porter HQE II Pager",
-        trackerWaitTitle: "🟡 Panggilan Dihantar — Menunggu Maklum Balas",
+        histTitle: "🕒 Sejarah Timbangan Linen",
+        tabByDate: "📅 Ikut Tarikh",
+        tabPending: "⏳ Pending",
+        histLoading: "Memuatkan tarikh...",
+        histSwipeSub: "Leret ◀ ▶ atau tekan untuk pilih tarikh",
+        histReportBtnOff: "⚠️ Lapor Cop Tertinggal pada Tarikh Ini",
+        histReportBtnOn: "✕ Batal Laporan Cop Tertinggal",
+        histSelectPorter: "Tekan Porter AM atau PM di atas untuk pilih porter terlibat.",
+        histTapToSelect: "Tekan untuk pilih Cop Tertinggal",
+        histSelectedTap: "Dipilih • Tekan lagi untuk batal",
+        histOffToday: (code, next) => `🟡 Cuti Hari Ini (${code}) • Syif Seterusnya: ${next}`,
+        histPersonalOnly: "Perlu tandatangan sendiri",
+        histLblPhoto: "LAMPIRKAN GAMBAR UNTUK NYATAKAN MASALAH",
+        histCam: "Ambil Gambar",
+        histGal: "Dari Galeri",
+        histLblNote: "NYATAKAN BUTIRAN",
+        histPhNote: "Taip butiran...",
+        histSendBtn: "🔔 Hantar Laporan Cop Tertinggal",
+        histCancelReportBtn: "✕ Batal",
+        histCancelToast: "Dibatalkan — penanda Cop Tertinggal dipadam.",
+        dayLogTitle: n => `📜 SEJARAH LOG (${n})`,
+        dayLogEmpty: dmy => `Tiada rekod panggilan atau cop bagi ${dmy}.`,
+        pendingEmpty: "✅ Tiada panggilan atau laporan Cop Tertinggal yang masih pending.",
+        waitRemindBtn: "🔔 Ingatkan",
+        waitDoneCallBtn: "✅ Tanda Tiba",
+        waitDoneStampBtn: "✅ Selesai Cop",
+        waitResolvedToast: "Ditanda selesai — penanda dikemaskini!",
+        waitRemindedToast: "Peringatan dihantar kepada Unit Porter!",
+        waitOpenDateBtn: "📅 Buka Tarikh",
+        waitTypeMissed: (dmy, sess) => `⚠️ COP TERTINGGAL • ${dmy} (${sess})`,
+        waitTypeCall: (dmy, sess) => `🧺 PANGGILAN LINEN • ${dmy} (${sess})`,
+        logFilterAll: "Semua",
+        logFilterCalls: "🧺 Panggilan",
+        logFilterMissed: "⚠️ Cop Tertinggal",
+        logFilterDone: "✅ Selesai",
+        logFilterCancelled: "❌ Dibatalkan",
+        logEmptyFiltered: "Tiada rekod log pada tarikh ini bagi tapisan tersebut.",
+        logFrom: caller => `Daripada: PORTER LLS ${caller}`,
+        logStampedStampMsg: (dmy, sess, note) => `Borang CLI Selesai Dicop (${dmy} • ${sess})${note ? " — " + note : ""}`,
+        logScheduledStampMsg: (dmy, sess, note) => `Cop Dijadualkan (${dmy} • ${sess})${note ? " — " + note : ""}`,
+        logCancelledStampMsg: (dmy, sess, note) => `Laporan cop dibatalkan (${dmy} • ${sess})${note ? " — " + note : ""}`,
+        logStatPending: "🟡 Pending",
+        logStatFinishing: "⏳ Menyiapkan Tugas",
+        logStatOtw: "🚶 Dalam Perjalanan",
+        logStatCover: "🔄 Mengganti",
+        logStatScheduled: "📅 Dijadualkan",
+        logStatArrived: "✅ Tiba di LLS",
+        logStatStamped: "✅ Selesai Cop",
+        logStatCancelled: "❌ Dibatalkan",
+        cmStampTitle: "⚠️ Sahkan Laporan Cop Tertinggal",
+        cmEdit: "✏️ Sunting",
+        cmSend: "🔔 Hantar",
+        trackerWaitTitle: "🟡 Panggilan Dihantar — Pending Maklum Balas",
+        trackerMissedPendingTitle: dmy => `⚠️ COP TERTINGGAL (${dmy}) — Pending`,
         trackerWaitSub: (target, msg, tm) => `Dihantar kepada ${target} • "${msg}" (${tm})`,
         trackerFinTitle: name => `⏳ ${name} Sedang Menyiapkan Tugas`,
         trackerFinSub: tm => `Melihat panggilan anda (${tm}) — akan ke LLS sebaik selesai, atau porter lain boleh ganti.`,
@@ -1458,8 +2210,12 @@
         trackerOtwSub: tm => `Disahkan pada ${tm} — sedang menuju ke LLS.`,
         trackerCovTitle: name => `🔄 ${name} Mengganti & Dalam Perjalanan`,
         trackerCovSub: tm => `Mengambil alih pada ${tm} — sedang menuju ke LLS.`,
+        trackerSchedTitle: (name, slot) => `📅 ${name} Dijadualkan untuk Cop`,
+        trackerSchedSub: (slot, tm) => `Masa lapang untuk cop & tandatangan: ${slot} (disahkan ${tm}).`,
         trackerArrTitle: name => `✅ ${name} Tiba di LLS`,
         trackerArrSub: tm => `Ketibaan disahkan pada ${tm}.`,
+        trackerStampDoneTitle: name => `✅ ${name} Selesai Cop Borang`,
+        trackerStampDoneSub: tm => `Borang CLI selesai dicop & disahkan pada ${tm}.`,
         cancelBtn: "✕ Batal Panggilan",
         coverBannerTitle: (ppkName, scopeLbl) => `🔄 ${ppkName} mengganti Timbangan Linen ${scopeLbl}`,
         coverBannerMsg: "Penggantian kecemasan dikemaskini oleh Unit Porter — sedia dipanggil.",
@@ -1470,12 +2226,11 @@
         instBtnLater: "Nanti",
         instBtnGotIt: "Faham",
         instInstalledToast: "✅ Aplikasi dipasang ke Skrin Utama!",
-        instInAppWarn: "⚠️ Dibuka dalam WhatsApp/Telegram? Tekan ⋮ atau Buka dalam Chrome / Safari dahulu untuk pasang.",
+        instInAppWarn: "⚠️ Dibuka dalam pelayar aplikasi lain? Tekan ⋮ atau Buka dalam Chrome / Safari dahulu untuk pasang.",
         instIosStep1: "Tekan ikon <b>Kongsi (Share)</b> pada bar Safari.",
         instIosStep2: "Tatal ke bawah dan tekan <b>Tambah ke Skrin Utama (Add to Home Screen)</b>, kemudian tekan <b>Tambah</b>.",
         instAndStep1: "Tekan menu pelayar <b>⋮</b> di penjuru atas kanan.",
         instAndStep2: "Tekan <b>Pasang aplikasi (Install app)</b> atau <b>Tambah ke skrin utama</b>.",
-        guideOpenInstall: "📲 Buka Popup Pasang / Skrin Utama",
         guideHtml: `
           <div class="guide-block">
             <h4>1. Cara Memanggil Porter Linen</h4>
@@ -1486,15 +2241,22 @@
             </ol>
           </div>
           <div class="guide-block">
-            <h4>2. Hari Pasukan Kontingensi</h4>
+            <h4>2. Sejarah Timbangan Linen &amp; Pending</h4>
             <ul>
-              <li>Pada hari Kontingensi, unit hospital berkenaan mengendalikan verifikasi linen.</li>
-              <li>Jika memerlukan Porter Standby segera, pilih <b>AM</b> atau <b>PM Standby</b>, tekan <b>Lain-lain: (sila nyatakan)</b>, dan isi sebab di ruangan <b>Nyatakan Mesej</b> untuk mengaktifkan butang panggil.</li>
-              <li>Jika Unit Porter telah mengambil alih penggantian kecemasan, nama porter akan terpapar secara automatik dan boleh dipanggil terus.</li>
+              <li>Tekan <b>🕒 Sejarah</b> dan leret kiri/kanan (atau tekan tarikh) untuk semak Porter Linen serta <b>Sejarah Log</b> bagi tarikh tersebut di bahagian bawah.</li>
+              <li>Tekan <b>Lapor Cop Tertinggal pada Tarikh Ini</b>, pilih Porter AM atau PM, lampirkan gambar borang CLI, dan sahkan <b>Hantar</b>.</li>
+              <li>Gunakan tab <b>⏳ Pending</b> untuk jejak, ingatkan, tanda selesai atau batalkan panggilan yang masih menunggu.</li>
             </ul>
           </div>
           <div class="guide-block">
-            <h4>3. Tambah Pintasan ke Skrin Utama Telefon</h4>
+            <h4>3. Hari Pasukan Kontingensi</h4>
+            <ul>
+              <li>Pada hari Kontingensi, hubungi unit hospital berkenaan secara terus bagi verifikasi atau cop tertinggal.</li>
+              <li>Jika memerlukan Porter Standby segera, pilih <b>AM</b> atau <b>PM Standby</b>, tekan <b>Lain-lain: (sila nyatakan)</b>, dan isi sebab di ruangan <b>Nyatakan Mesej</b>.</li>
+            </ul>
+          </div>
+          <div class="guide-block">
+            <h4>4. Tambah Pintasan ke Skrin Utama Telefon</h4>
             <ul>
               <li><b>iPhone (Safari):</b> Tekan <b>Kongsi (⬆️)</b> → <b>Tambah ke Skrin Utama</b>.</li>
               <li><b>Android (Chrome):</b> Tekan <b>Menu (⋮)</b> → <b>Pasang aplikasi</b> / <b>Tambah ke skrin utama</b>.</li>
@@ -1518,9 +2280,10 @@
       const savedS = localStorage.getItem(KEY_SOUND);
       if (savedS === "0") soundEnabled = false;
       const savedC = localStorage.getItem(KEY_CALLER);
-      if (savedC && LLS_STAFF.includes(savedC)) selectedCaller = savedC;
+      if (savedC && LLS_PORTERS.includes(savedC)) selectedCaller = savedC;
     } catch (e) {}
 
+    let todayIsoGlobal = "";
     let weekDays = [];
     let weekRangeText = "";
     let selectedDayIdx = 0;
@@ -1528,11 +2291,27 @@
     let otherCallerActive = false;
     let selectedQuickMsg = "READY";
     let sendingPing = false;
+    let sendingMissedStamp = false;
 
     let activePing = null;
+    let pendingPings = [];
+    let openMissedDates = {};
     let lastNotifiedPingState = "";
     let lastNotifiedCoverStamp = 0;
 
+    // Linen Weighing History state
+    let histActiveTab = "DATE"; // "DATE" | "PENDING"
+    let logFilterKey = "ALL";
+    let histDateIso = "";
+    let histReportMode = false;
+    let histSelectedSess = "";
+    let histPhotos = []; // Array of compressed JPEG data URLs
+    let histDayPayload = null;
+    let histCacheByIso = {};
+    let histLoading = false;
+    let histReqSeq = 0;
+
+    let lbZoom = 1;
     let pollTimer = null;
     let arrivalFadeTimer = null;
     let popHideTimer = null;
@@ -1560,6 +2339,12 @@
       const clean = String(rawName || "").trim().toUpperCase();
       if (!clean) return "";
       return clean.startsWith("PPK ") ? clean : `PPK ${clean}`;
+    }
+
+    function localTodayIso() {
+      const d = new Date();
+      const pad = n => (n < 10 ? "0" : "") + n;
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     }
 
     function nowTimeStr() {
@@ -1594,9 +2379,7 @@
         if (!audioCtx) audioCtx = new AC();
         if (audioCtx.state === "suspended") audioCtx.resume();
         return audioCtx;
-      } catch (e) {
-        return null;
-      }
+      } catch (e) { return null; }
     }
 
     function playChime(kind) {
@@ -1652,13 +2435,12 @@
       const btn = document.getElementById("soundToggleBtn");
       const lbl = document.getElementById("soundToggleLbl");
       if (!btn || !lbl) return;
-      btn.classList.toggle("sound-on", soundEnabled);
-      btn.classList.toggle("sound-off", !soundEnabled);
+      btn.classList.toggle("muted", !soundEnabled);
       lbl.textContent = soundEnabled ? t("soundOn") : t("soundOff");
     }
 
     // =========================================================================
-    // API TRANSPORT (NO PIN REQUIRED)
+    // API TRANSPORT
     // =========================================================================
     async function callPagerApi(action, extra) {
       const res = await fetch(PAGER_API_URL, {
@@ -1670,15 +2452,25 @@
       return await res.json();
     }
 
+    function syncSharedCounts(res) {
+      if (!res) return;
+      if (res.todayIso) todayIsoGlobal = res.todayIso;
+      if (Array.isArray(res.pendingPings)) pendingPings = res.pendingPings;
+      if (res.missedDates && typeof res.missedDates === "object") openMissedDates = res.missedDates;
+      updateHistoryBadge();
+      renderWeekStrip();
+    }
+
     async function loadWeekRoster(keepCurrentDaySelection) {
       setLed("syncing");
       try {
-        const res = await callPagerApi("getWeekDuties", {});
+        const res = await callPagerApi("getWeekDuties", { pingId: activePing ? activePing.pingId : "" });
         if (!res || !res.ok) throw new Error((res && res.error) || "Could not read Roster sheet.");
 
         showError("");
         weekDays = Array.isArray(res.days) ? res.days : [];
         weekRangeText = res.weekRangeLabel || res.tabName || "";
+        syncSharedCounts(res);
 
         if (!keepCurrentDaySelection || selectedDayIdx >= weekDays.length) {
           const todayIdx = weekDays.findIndex(d => d.isToday);
@@ -1696,6 +2488,8 @@
 
         if (res.activePing) {
           applyIncomingPingUpdate(res.activePing, true);
+        } else if (activePing && activePing.status !== "ARRIVED") {
+          activePing = null;
         }
 
         setLed("ok");
@@ -1740,12 +2534,16 @@
     }
 
     // =========================================================================
-    // LIVE POLLING FOR TELEGRAM RESPONSES & /linen COVERAGE UPDATES
+    // LIVE POLLING FOR RESPONSES, PENDING QUEUE & COVERAGE UPDATES
     // =========================================================================
     function scheduleNextPoll() {
       clearTimeout(pollTimer);
       if (document.hidden) return;
-      const delayMs = (activePing && activePing.status !== "ARRIVED" && activePing.status !== "CANCELLED") ? 4000 : 25000;
+      const hasOpen = Boolean(
+        (activePing && activePing.status !== "ARRIVED" && activePing.status !== "CANCELLED") ||
+        pendingPings.length > 0
+      );
+      const delayMs = hasOpen ? 4500 : 25000;
       pollTimer = setTimeout(pollLiveStatus, delayMs);
     }
 
@@ -1755,9 +2553,22 @@
         const res = await callPagerApi("getPingStatus", { pingId: activePing ? activePing.pingId : "" });
         if (res && res.ok) {
           setLed("ok");
+          const prevPendingJson = JSON.stringify(pendingPings.map(x => `${x.pingId}:${x.status}:${x.scheduledSlot || ""}`));
+          syncSharedCounts(res);
+
           if (res.ping) {
             applyIncomingPingUpdate(res.ping, false);
           }
+
+          const nextPendingJson = JSON.stringify(pendingPings.map(x => `${x.pingId}:${x.status}:${x.scheduledSlot || ""}`));
+          if (nextPendingJson !== prevPendingJson && !document.getElementById("historyModal").classList.contains("hidden")) {
+            if (histActiveTab === "PENDING") {
+              renderPendingTab();
+            } else if (histDateIso) {
+              fetchHistoryDay(histDateIso, true);
+            }
+          }
+
           if (res.todayCoverage && res.todayCoverage.updatedAtMs) {
             const stamp = Number(res.todayCoverage.updatedAtMs);
             if (stamp > lastNotifiedCoverStamp) {
@@ -1774,7 +2585,7 @@
 
     function applyIncomingPingUpdate(nextPing, isInitialLoad) {
       if (!nextPing) return;
-      const stateKey = `${nextPing.pingId}|${nextPing.status}|${nextPing.responder || ""}|${nextPing.respTime || ""}`;
+      const stateKey = `${nextPing.pingId}|${nextPing.status}|${nextPing.responder || ""}|${nextPing.scheduledSlot || ""}|${nextPing.respTime || ""}`;
       const isChanged = (stateKey !== lastNotifiedPingState);
       activePing = nextPing;
       lastNotifiedPingState = stateKey;
@@ -1782,15 +2593,20 @@
       renderTracker();
 
       if (isChanged && !isInitialLoad) {
-        const ppkResp = formatPpkName(nextPing.responder);
+        const ppkResp = formatPpkName(nextPing.responder || nextPing.targetPorter);
         if (nextPing.status === "OTW") {
           showPopNotification(`🚶 ${ppkResp} is On The Way`, `Heading to LLS (${nextPing.respTime})`, "OTW");
         } else if (nextPing.status === "FINISHING") {
           showPopNotification(`⏳ ${ppkResp} is Finishing Task`, "Heading to LLS right after — or another porter can cover.", "OTW");
         } else if (nextPing.status === "COVER") {
           showPopNotification(`🔄 ${ppkResp} is Covering & On The Way`, `Stepped in at ${nextPing.respTime}`, "COVER");
+        } else if (nextPing.status === "SCHEDULED") {
+          showPopNotification(`📅 ${ppkResp} Scheduled for Stamp`, `Available: ${nextPing.scheduledSlot}`, "COVER");
         } else if (nextPing.status === "ARRIVED") {
-          showPopNotification(`✅ ${ppkResp} Arrived at LLS`, `Confirmed at ${nextPing.respTime}`, "ARRIVED");
+          const ttl = nextPing.kind === "MISSED_STAMP"
+            ? `✅ ${ppkResp} Completed Stamp`
+            : `✅ ${ppkResp} Arrived at LLS`;
+          showPopNotification(ttl, `Confirmed at ${nextPing.respTime}`, "ARRIVED");
         }
       }
 
@@ -1810,7 +2626,7 @@
     }
 
     // =========================================================================
-    // RENDERERS (WEEK STRIP, DUTY CARDS, CALLER CHIPS, STANDBY GATE)
+    // MAIN SCREEN RENDERERS (WEEK STRIP, DUTY CARDS, UPCOMING LOCK, GATE)
     // =========================================================================
     function renderWeekRangeLabel() {
       document.getElementById("weekRangeLbl").textContent = weekRangeText
@@ -1826,13 +2642,14 @@
       }
       grid.innerHTML = weekDays.map((d, idx) => {
         const hasPorter = !d.am.isStandby || !d.pm.isStandby;
-        const barColor = d.hasCover
-          ? "#3B82F6"
-          : (hasPorter ? "#10B981" : "#F59E0B");
+        const barColor = d.hasCover ? "#3B82F6" : (hasPorter ? "#10B981" : "#F59E0B");
         const dLbl = lang === "bm" ? d.dayBm : d.dayShort;
+        const rec = openMissedDates[d.iso];
+        const hasOpenMissed = Boolean(rec && (rec.status === "MISSED" || rec.status === "SCHEDULED"));
         return `
           <button type="button" class="day-pill ${idx === selectedDayIdx ? "active" : ""} ${d.isToday ? "is-today" : ""}" onclick="selectDay(${idx})">
             ${d.isToday ? `<span class="today-tag">${esc(t("todayTag"))}</span>` : ""}
+            ${hasOpenMissed ? `<span class="d-missed-dot" title="Missed Stamp"></span>` : ""}
             <span class="d-name">${esc(dLbl)}</span>
             <span class="d-num">${esc(d.dateNum)}</span>
             <span class="d-ind"><span class="d-bar" style="background:${barColor};"></span></span>
@@ -1936,7 +2753,7 @@
 
     function renderCallerChips() {
       const row = document.getElementById("callerRow");
-      row.innerHTML = LLS_STAFF.map(name => `
+      row.innerHTML = LLS_PORTERS.map(name => `
         <button type="button" class="chip-btn ${!otherCallerActive && selectedCaller === name ? "active" : ""}" onclick="toggleCaller('${name}')">${esc(name)}</button>
       `).join("") + `
         <button type="button" class="chip-btn ${otherCallerActive ? "active" : ""}" onclick="toggleOtherCaller()">${esc(t("otherStaff"))}</button>
@@ -2018,6 +2835,20 @@
       specifyLbl.textContent = isContOtherOpen ? t("lblOtherNoteStandby") : t("lblOtherNote");
       specifyInp.placeholder = isContOtherOpen ? t("phOtherNoteStandby") : t("phOtherNote");
 
+      // Upcoming Date Lock — greyed out until the day arrives
+      const refToday = todayIsoGlobal || localTodayIso();
+      if (info.isUpcoming || (info.iso && info.iso > refToday)) {
+        targetPill.className = "pill pill-navy";
+        targetPill.textContent = info.dmy;
+        if (!sendingPing) callBtn.textContent = t("callBtnUpcoming");
+        callBtn.disabled = true;
+        gateHint.className = "gate-hint upcoming";
+        gateHint.textContent = t("upcomingHint", info.dmy);
+        gateHint.classList.remove("hidden");
+        return;
+      }
+
+      gateHint.className = "gate-hint";
       const callerVal = getActiveCallerName();
       const otherVal = String(specifyInp.value || "").trim();
 
@@ -2074,7 +2905,9 @@
       getAudioContext();
 
       const info = weekDays[selectedDayIdx];
-      if (!info) return;
+      const refToday = todayIsoGlobal || localTodayIso();
+      if (!info || info.isUpcoming || (info.iso && info.iso > refToday)) return;
+
       const sess = selectedSession || (!info.am.isStandby ? "AM" : "PM");
       if (!sess) return;
 
@@ -2110,6 +2943,8 @@
         }
 
         document.getElementById("otherNoteInp").value = "";
+        delete histCacheByIso[res.ping.dateIso];
+        syncSharedCounts(res);
         applyIncomingPingUpdate(res.ping, true);
         setLed("ok");
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2123,19 +2958,43 @@
       }
     }
 
-    async function cancelActivePing() {
-      if (!activePing) return;
-      const pingId = activePing.pingId;
-      clearTimeout(arrivalFadeTimer);
+    async function cancelPingById(pingId, fallbackRefIso) {
+      if (!pingId && !fallbackRefIso) return;
       setLed("syncing");
       try {
-        await callPagerApi("cancelPing", { pingId });
+        const res = await callPagerApi("cancelPing", {
+          pingId: pingId || "",
+          refIso: fallbackRefIso || ""
+        });
+        if (res && res.ok) {
+          syncSharedCounts(res);
+        }
       } catch (e) {}
-      activePing = null;
-      lastNotifiedPingState = "";
+
+      if (activePing && (!pingId || activePing.pingId === pingId)) {
+        clearTimeout(arrivalFadeTimer);
+        activePing = null;
+        lastNotifiedPingState = "";
+      }
+      if (fallbackRefIso) delete histCacheByIso[fallbackRefIso];
+      if (histDateIso) delete histCacheByIso[histDateIso];
+
+      histReportMode = false;
+      histSelectedSess = "";
       renderTracker();
       setLed("ok");
       scheduleNextPoll();
+
+      if (!document.getElementById("historyModal").classList.contains("hidden")) {
+        if (histActiveTab === "PENDING") renderPendingTab();
+        else fetchHistoryDay(histDateIso, true);
+      }
+      showToast(t("histCancelToast"));
+    }
+
+    function cancelActivePing() {
+      if (!activePing) return;
+      cancelPingById(activePing.pingId, activePing.refIso || "");
     }
 
     function renderTracker() {
@@ -2148,17 +3007,19 @@
       }
 
       const p = activePing;
-      el.classList.remove("hidden", "waiting", "otw", "cover", "arrived", "fading-out");
+      el.classList.remove("hidden", "waiting", "otw", "cover", "scheduled", "arrived", "fading-out");
 
       const targetDisp = (!p.targetPorter || p.targetPorter === "STANDBY")
         ? t("standbyName")
         : formatPpkName(p.targetPorter);
-      const respPpk = formatPpkName(p.responder);
+      const respPpk = formatPpkName(p.responder || p.targetPorter);
 
       let cls = "waiting", titleTxt = "", subTxt = "", showCancel = false;
       if (p.status === "WAITING") {
         cls = "waiting";
-        titleTxt = t("trackerWaitTitle");
+        titleTxt = p.kind === "MISSED_STAMP"
+          ? t("trackerMissedPendingTitle", p.refDmy)
+          : t("trackerWaitTitle");
         subTxt = t("trackerWaitSub", targetDisp, p.message, p.timeStr);
         showCancel = true;
       } else if (p.status === "FINISHING") {
@@ -2174,10 +3035,19 @@
         cls = "cover";
         titleTxt = t("trackerCovTitle", respPpk);
         subTxt = t("trackerCovSub", p.respTime);
+      } else if (p.status === "SCHEDULED") {
+        cls = "scheduled";
+        titleTxt = t("trackerSchedTitle", respPpk, p.scheduledSlot);
+        subTxt = t("trackerSchedSub", p.scheduledSlot, p.respTime);
+        showCancel = (p.kind === "MISSED_STAMP");
       } else if (p.status === "ARRIVED") {
         cls = "arrived";
-        titleTxt = t("trackerArrTitle", respPpk);
-        subTxt = t("trackerArrSub", p.respTime);
+        titleTxt = p.kind === "MISSED_STAMP"
+          ? t("trackerStampDoneTitle", respPpk)
+          : t("trackerArrTitle", respPpk);
+        subTxt = p.kind === "MISSED_STAMP"
+          ? t("trackerStampDoneSub", p.respTime)
+          : t("trackerArrSub", p.respTime);
       }
 
       el.classList.add(cls);
@@ -2192,7 +3062,688 @@
     }
 
     // =========================================================================
-    // PULL-DOWN-TO-REFRESH (TOUCH GESTURE)
+    // LINEN WEIGHING HISTORY (BY DATE + LOG HISTORY BELOW | PENDING)
+    // =========================================================================
+    function updateHistoryBadge() {
+      const pendingCount = pendingPings.length;
+      const missedCount = Object.keys(openMissedDates || {}).length;
+      const topCount = Math.max(pendingCount, missedCount);
+
+      const dot = document.getElementById("histCountDot");
+      if (dot) {
+        dot.textContent = String(topCount);
+        dot.classList.toggle("hidden", topCount === 0);
+      }
+
+      const tabBadge = document.getElementById("tabPendingBadge");
+      if (tabBadge) {
+        tabBadge.textContent = String(pendingCount);
+        tabBadge.classList.toggle("hidden", pendingCount === 0);
+      }
+    }
+
+    function openHistoryModal(dateIso, autoReport, initialTab) {
+      if (dateIso) {
+        histDateIso = dateIso;
+      } else if (!histDateIso || initialTab !== "PENDING") {
+        const selDay = weekDays[selectedDayIdx];
+        histDateIso = (selDay && selDay.iso) ? selDay.iso : (todayIsoGlobal || localTodayIso());
+      }
+      histActiveTab = (initialTab === "PENDING") ? "PENDING" : "DATE";
+      histReportMode = Boolean(autoReport);
+      histSelectedSess = "";
+      logFilterKey = "ALL";
+      histPhotos = [];
+      const noteEl = document.getElementById("histNoteInp");
+      if (noteEl) noteEl.value = "";
+
+      document.getElementById("historyModal").classList.remove("hidden");
+      renderHistoryShell();
+
+      if (histActiveTab === "PENDING") {
+        refreshPendingTabFromServer();
+      } else {
+        fetchHistoryDay(histDateIso, false);
+      }
+    }
+
+    function switchHistoryTab(tabKey) {
+      histActiveTab = (tabKey === "PENDING") ? "PENDING" : "DATE";
+      renderHistoryShell();
+      if (histActiveTab === "PENDING") {
+        refreshPendingTabFromServer();
+      } else {
+        fetchHistoryDay(histDateIso || todayIsoGlobal || localTodayIso(), false);
+      }
+    }
+
+    function openDateFromPending(refIso) {
+      if (!refIso) return;
+      histDateIso = refIso;
+      histActiveTab = "DATE";
+      histReportMode = false;
+      histSelectedSess = "";
+      logFilterKey = "ALL";
+      renderHistoryShell();
+      fetchHistoryDay(refIso, true);
+    }
+
+    function openHistoryDatePicker() {
+      const inp = document.getElementById("histDateNative");
+      if (!inp) return;
+      try {
+        if (typeof inp.showPicker === "function") inp.showPicker();
+        else inp.click();
+      } catch (e) {
+        try { inp.focus(); } catch (err) {}
+      }
+    }
+
+    function onHistoryDatePicked(val) {
+      if (!val || !/^\d{4}-\d{2}-\d{2}$/.test(val)) return;
+      histDateIso = val;
+      histSelectedSess = "";
+      logFilterKey = "ALL";
+      histPhotos = [];
+      const noteEl = document.getElementById("histNoteInp");
+      if (noteEl) noteEl.value = "";
+      fetchHistoryDay(val, false);
+    }
+
+    function stepHistoryDay(delta) {
+      const baseIso = histDateIso || todayIsoGlobal || localTodayIso();
+      const parts = baseIso.split("-").map(Number);
+      const dt = new Date(parts[0], parts[1] - 1, parts[2] + delta, 12, 0, 0);
+      const pad = n => (n < 10 ? "0" : "") + n;
+      histDateIso = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+      histSelectedSess = "";
+      logFilterKey = "ALL";
+      histPhotos = [];
+      const noteEl = document.getElementById("histNoteInp");
+      if (noteEl) noteEl.value = "";
+      fetchHistoryDay(histDateIso, false);
+    }
+
+    function toggleHistoryReportMode() {
+      histReportMode = !histReportMode;
+      histSelectedSess = "";
+      if (!histReportMode) {
+        histPhotos = [];
+        const noteEl = document.getElementById("histNoteInp");
+        if (noteEl) noteEl.value = "";
+      }
+      renderHistoryDatePane();
+    }
+
+    function selectHistorySession(sess) {
+      if (!histReportMode) return;
+      histSelectedSess = (histSelectedSess === sess) ? "" : sess;
+      renderHistoryDatePane();
+    }
+
+    function formatIsoShortHeader(iso) {
+      const pts = String(iso || "").split("-").map(Number);
+      if (pts.length !== 3) return iso;
+      const dt = new Date(pts[0], pts[1] - 1, pts[2], 12, 0, 0);
+      const en = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const bm = ["Aha", "Isn", "Sel", "Rab", "Kha", "Jum", "Sab"];
+      const pad = n => (n < 10 ? "0" : "") + n;
+      const dLbl = (lang === "bm" ? bm : en)[dt.getDay()];
+      return `${dLbl}, ${pad(pts[2])}/${pad(pts[1])}/${pts[0]}`;
+    }
+
+    function renderHistoryShell() {
+      document.getElementById("histModalTitle").textContent = t("histTitle");
+      document.getElementById("tabLblDate").textContent = t("tabByDate");
+      document.getElementById("tabLblPending").textContent = t("tabPending");
+      document.getElementById("histLoadingTxt").textContent = t("histLoading");
+
+      const isDate = (histActiveTab === "DATE");
+      document.getElementById("tabBtnDate").classList.toggle("active", isDate);
+      document.getElementById("tabBtnPending").classList.toggle("active", !isDate);
+      document.getElementById("histPaneDate").classList.toggle("hidden", !isDate);
+      document.getElementById("histPanePending").classList.toggle("hidden", isDate);
+      updateHistoryBadge();
+    }
+
+    async function fetchHistoryDay(dateIso, forceRefresh) {
+      const reqId = ++histReqSeq;
+      document.getElementById("histDateMain").textContent = formatIsoShortHeader(dateIso);
+      document.getElementById("histDateSub").textContent = t("histSwipeSub");
+      document.getElementById("histDateNative").value = dateIso;
+
+      if (!forceRefresh && histCacheByIso[dateIso]) {
+        histDayPayload = histCacheByIso[dateIso];
+        histLoading = false;
+        renderHistoryDatePane();
+      } else {
+        histLoading = true;
+        document.getElementById("histLoadingBox").classList.remove("hidden");
+        document.getElementById("histDateContent").classList.add("hidden");
+      }
+
+      try {
+        const res = await callPagerApi("getHistoryDay", { dateIso });
+        if (reqId !== histReqSeq) return;
+        if (res && res.ok) {
+          histCacheByIso[dateIso] = res;
+          histDayPayload = res;
+          syncSharedCounts(res);
+        }
+      } catch (e) {
+        if (reqId !== histReqSeq) return;
+        showToast("Could not load history date.");
+      } finally {
+        if (reqId !== histReqSeq) return;
+        histLoading = false;
+        document.getElementById("histLoadingBox").classList.add("hidden");
+        document.getElementById("histDateContent").classList.remove("hidden");
+        renderHistoryDatePane();
+      }
+    }
+
+    async function refreshPendingTabFromServer() {
+      renderPendingTab();
+      try {
+        const res = await callPagerApi("getPending", {});
+        if (res && res.ok) {
+          syncSharedCounts(res);
+          renderPendingTab();
+        }
+      } catch (e) {}
+    }
+
+    function renderHistoryDatePane() {
+      const data = histDayPayload;
+      if (!data || !data.day) return;
+      const rec = data.day;
+
+      const dLbl = lang === "bm" ? rec.dayBm : rec.dayShort;
+      document.getElementById("histDateMain").textContent = `${dLbl}, ${rec.dmy}`;
+      document.getElementById("histDateSub").textContent = t("histSwipeSub");
+      document.getElementById("histDateNative").value = rec.iso;
+
+      // Remark Banner (MISSED STAMP / SCHEDULED / STAMPED)
+      const bannerEl = document.getElementById("histRemarkBanner");
+      const mRec = data.missedRecord || openMissedDates[rec.iso] || null;
+      if (mRec) {
+        const whoDisp = (!mRec.porter || mRec.porter === "STANDBY")
+          ? t("standbyName")
+          : formatPpkName(mRec.porter);
+        bannerEl.classList.remove("hidden", "missed", "scheduled", "stamped");
+        if (mRec.status === "MISSED") {
+          bannerEl.classList.add("missed");
+          bannerEl.innerHTML = `
+            <span>⚠️ MISSED STAMP • ${esc(mRec.session)} (${esc(whoDisp)})</span>
+            <button type="button" class="hist-banner-cancel" onclick="cancelPingById('${esc(mRec.pingId || "")}','${esc(rec.iso)}')">${esc(t("histCancelReportBtn"))}</button>
+          `;
+        } else if (mRec.status === "SCHEDULED") {
+          bannerEl.classList.add("scheduled");
+          bannerEl.innerHTML = `
+            <span>📅 SCHEDULED • ${esc(whoDisp)} (${esc(mRec.slot)})</span>
+            <button type="button" class="hist-banner-cancel" onclick="cancelPingById('${esc(mRec.pingId || "")}','${esc(rec.iso)}')">${esc(t("histCancelReportBtn"))}</button>
+          `;
+        } else {
+          bannerEl.classList.add("stamped");
+          bannerEl.innerHTML = `<span>✅ STAMPED • ${esc(mRec.session)} (${esc(whoDisp)} • ${esc(mRec.time)})</span>`;
+        }
+      } else {
+        bannerEl.classList.add("hidden");
+        bannerEl.innerHTML = "";
+      }
+
+      const repBtn = document.getElementById("histReportToggleBtn");
+      repBtn.classList.toggle("active", histReportMode);
+      repBtn.textContent = histReportMode ? t("histReportBtnOn") : t("histReportBtnOff");
+
+      // Contingency Team Box (Contact Personally)
+      const contEl = document.getElementById("histContBox");
+      if (rec.contingency && rec.contingency.length) {
+        contEl.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+            <span class="cont-title" style="margin:0;">${esc(t("contTitle"))}</span>
+            <span class="pill pill-amber">${esc(t("contPersonalTag"))}</span>
+          </div>
+          ${rec.contingency.map(m => `
+            <div class="cont-member">
+              <div>
+                <div class="cont-name">${esc(formatPpkName(m.name))}</div>
+                <div class="cont-unit">${esc(m.unit)}</div>
+              </div>
+              <span class="cont-shift">${esc(m.shift)}</span>
+            </div>
+          `).join("")}
+        `;
+        contEl.classList.remove("hidden");
+      } else {
+        contEl.classList.add("hidden");
+        contEl.innerHTML = "";
+      }
+
+      // AM / PM Porter cards (tappable in Report Missed Stamp mode)
+      const renderHistDutyCard = (sess, duty, att) => {
+        const isSel = histReportMode && (histSelectedSess === sess);
+        const onLeave = Boolean(!duty.isStandby && att && att.onLeave);
+
+        let badgeCls = "stby", badgeTxt = t("stbyBadge");
+        if (!duty.isStandby) {
+          if (onLeave) { badgeCls = "off"; badgeTxt = att.code || "OFF"; }
+          else if (duty.source === "OT") { badgeCls = "ot"; badgeTxt = t("otBadge"); }
+          else if (duty.source === "WBF") { badgeCls = "main"; badgeTxt = t("wbfBadge"); }
+          else { badgeCls = "main"; badgeTxt = t("mainBadge"); }
+        }
+
+        const displayName = duty.isStandby ? t("standbyName") : formatPpkName(duty.name);
+        let metaTxt = duty.isStandby ? "Standby Unit Porter" : `Shift: ${duty.shift}`;
+        if (histReportMode) {
+          metaTxt = isSel ? t("histSelectedTap") : t("histTapToSelect");
+        }
+        const leaveMeta = onLeave
+          ? `<div class="duty-meta" style="color:#B45309;margin-top:2px;">${esc(t("histOffToday", att.code || "OFF", att.nextShift || "Next Shift"))}</div>`
+          : "";
+
+        return `
+          <button type="button" class="duty-card ${isSel ? "selected is-report" : ""} ${duty.isStandby ? "is-standby" : ""}" ${histReportMode ? "" : "disabled"} onclick="selectHistorySession('${sess}')">
+            <div class="duty-sess">
+              <span>${esc(sess === "AM" ? t("amSession") : t("pmSession"))}</span>
+              <span class="duty-badge ${badgeCls}">${esc(badgeTxt)}</span>
+            </div>
+            <div class="duty-name">${esc(displayName)}</div>
+            <div class="duty-meta">${esc(metaTxt)}</div>
+            ${leaveMeta}
+          </button>
+        `;
+      };
+
+      document.getElementById("histDutyGrid").innerHTML =
+        renderHistDutyCard("AM", rec.am, data.amAttendance) +
+        renderHistDutyCard("PM", rec.pm, data.pmAttendance);
+
+      // Report Form
+      const formEl = document.getElementById("histReportForm");
+      formEl.classList.toggle("hidden", !histReportMode);
+      if (histReportMode) {
+        document.getElementById("lblHistPhoto").textContent = t("histLblPhoto");
+        document.getElementById("lblHistCam").textContent = t("histCam");
+        document.getElementById("lblHistGal").textContent = t("histGal");
+        document.getElementById("lblHistNote").textContent = t("histLblNote");
+        document.getElementById("histNoteInp").placeholder = t("histPhNote");
+        document.getElementById("histSendBtn").textContent = t("histSendBtn");
+        document.getElementById("histSendBtn").disabled = !histSelectedSess || sendingMissedStamp;
+
+        const hintEl = document.getElementById("histGateHint");
+        hintEl.textContent = t("histSelectPorter");
+        hintEl.classList.toggle("hidden", Boolean(histSelectedSess));
+        renderHistThumbs();
+      }
+
+      renderSelectedDayLog();
+    }
+
+    function setLogFilter(key) {
+      logFilterKey = key;
+      renderSelectedDayLog();
+    }
+
+    function buildLogItemHtml(entry) {
+      const whoName = entry.responder
+        ? formatPpkName(entry.responder)
+        : (!entry.targetPorter || entry.targetPorter === "STANDBY" ? t("standbyName") : formatPpkName(entry.targetPorter));
+
+      let itemCls = "";
+      let pillCls = "pill-amber";
+      let statLbl = t("logStatPending");
+
+      if (entry.status === "FINISHING") {
+        pillCls = "pill-amber"; statLbl = t("logStatFinishing");
+      } else if (entry.status === "OTW") {
+        pillCls = "pill-blue"; statLbl = t("logStatOtw");
+      } else if (entry.status === "COVER") {
+        pillCls = "pill-blue"; statLbl = t("logStatCover");
+      } else if (entry.status === "SCHEDULED") {
+        itemCls = "is-scheduled"; pillCls = "pill-blue"; statLbl = t("logStatScheduled");
+      } else if (entry.status === "ARRIVED") {
+        itemCls = "is-done";
+        pillCls = "pill-green";
+        statLbl = (entry.kind === "MISSED_STAMP") ? t("logStatStamped") : t("logStatArrived");
+      } else if (entry.status === "CANCELLED") {
+        itemCls = "is-cancelled";
+        pillCls = "pill-slate";
+        statLbl = t("logStatCancelled");
+      } else if (entry.kind === "MISSED_STAMP") {
+        itemCls = "is-missed";
+        pillCls = "pill-red";
+        statLbl = t("logStatPending");
+      }
+
+      let displayMsg = entry.message || "";
+      if (entry.kind === "MISSED_STAMP") {
+        const refDate = entry.refDmy || entry.dateDmy || "";
+        if (entry.status === "CANCELLED") {
+          displayMsg = t("logCancelledStampMsg", refDate, entry.session, entry.noteText || "");
+        } else if (entry.status === "ARRIVED") {
+          displayMsg = t("logStampedStampMsg", refDate, entry.session, entry.noteText || "");
+        } else if (entry.status === "SCHEDULED") {
+          displayMsg = t("logScheduledStampMsg", refDate, entry.session, entry.noteText || "");
+        }
+      }
+
+      const timeTrail = entry.respTime ? `${entry.timeStr} → ${entry.respTime}` : (entry.timeStr || "");
+      const schedLine = (entry.status === "SCHEDULED" && entry.scheduledSlot)
+        ? `<div style="margin-top:3px;font-size:10.8px;font-weight:800;color:#1E40AF;">📅 ${esc(entry.scheduledSlot)}</div>`
+        : "";
+
+      return `
+        <div class="hist-log-item ${itemCls}">
+          <div class="hist-log-top">
+            <span class="hist-log-who">${esc(entry.session)} • ${esc(whoName)}</span>
+            <span class="pill ${pillCls}">${esc(statLbl)}</span>
+          </div>
+          <div class="hist-log-msg" style="${entry.status === "CANCELLED" ? "color:#64748B;text-decoration:line-through;" : ""}">${esc(displayMsg)}</div>
+          ${schedLine}
+          <div class="hist-log-meta">
+            <span>${esc(t("logFrom", entry.caller))}</span>
+            <span>${esc(timeTrail)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSelectedDayLog() {
+      if (!histDayPayload || !histDayPayload.day) return;
+      const dayRec = histDayPayload.day;
+      const rawDayLogs = Array.isArray(histDayPayload.logs) ? histDayPayload.logs : [];
+      const dLbl = lang === "bm" ? dayRec.dayBm : dayRec.dayShort;
+
+      document.getElementById("dayLogCardTitle").textContent = t("dayLogTitle", rawDayLogs.length);
+      document.getElementById("dayLogDatePill").textContent = dayRec.isToday
+        ? `${t("todayTag")} • ${dLbl}, ${dayRec.dmy}`
+        : `${dLbl}, ${dayRec.dmy}`;
+
+      const filters = [
+        { key: "ALL", label: t("logFilterAll") },
+        { key: "CALLS", label: t("logFilterCalls") },
+        { key: "MISSED", label: t("logFilterMissed") },
+        { key: "DONE", label: t("logFilterDone") },
+        { key: "CANCELLED", label: t("logFilterCancelled") }
+      ];
+      document.getElementById("dayLogFilterBar").innerHTML = filters.map(f => `
+        <button type="button" class="log-filter-chip ${logFilterKey === f.key ? "active" : ""}" onclick="setLogFilter('${f.key}')">${esc(f.label)}</button>
+      `).join("");
+
+      let filtered = rawDayLogs;
+      if (logFilterKey === "CALLS") {
+        filtered = rawDayLogs.filter(e => e.kind !== "MISSED_STAMP");
+      } else if (logFilterKey === "MISSED") {
+        filtered = rawDayLogs.filter(e => e.kind === "MISSED_STAMP" && e.status !== "CANCELLED");
+      } else if (logFilterKey === "DONE") {
+        filtered = rawDayLogs.filter(e => e.status === "ARRIVED");
+      } else if (logFilterKey === "CANCELLED") {
+        filtered = rawDayLogs.filter(e => e.status === "CANCELLED");
+      }
+
+      const listEl = document.getElementById("dayLogList");
+      if (!rawDayLogs.length) {
+        listEl.innerHTML = `<div class="hist-log-empty">${esc(t("dayLogEmpty", dayRec.dmy))}</div>`;
+        return;
+      }
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="hist-log-empty">${esc(t("logEmptyFiltered"))}</div>`;
+        return;
+      }
+      listEl.innerHTML = filtered.map(e => buildLogItemHtml(e)).join("");
+    }
+
+    function renderPendingTab() {
+      const wrap = document.getElementById("pendingListWrap");
+      if (!pendingPings.length) {
+        wrap.innerHTML = `<div class="wait-empty">${esc(t("pendingEmpty"))}</div>`;
+        return;
+      }
+
+      wrap.innerHTML = pendingPings.map(p => {
+        const whoName = p.responder
+          ? formatPpkName(p.responder)
+          : (!p.targetPorter || p.targetPorter === "STANDBY" ? t("standbyName") : formatPpkName(p.targetPorter));
+
+        let cardCls = p.kind === "MISSED_STAMP" ? "is-missed" : "";
+        let pillCls = p.kind === "MISSED_STAMP" ? "pill-red" : "pill-amber";
+        let statLbl = t("logStatPending");
+
+        if (p.status === "FINISHING") {
+          pillCls = "pill-amber"; statLbl = t("logStatFinishing");
+        } else if (p.status === "OTW") {
+          cardCls = "is-otw"; pillCls = "pill-blue"; statLbl = t("logStatOtw");
+        } else if (p.status === "COVER") {
+          cardCls = "is-otw"; pillCls = "pill-blue"; statLbl = t("logStatCover");
+        } else if (p.status === "SCHEDULED") {
+          cardCls = "is-scheduled"; pillCls = "pill-blue"; statLbl = t("logStatScheduled");
+        }
+
+        const headerLabel = p.kind === "MISSED_STAMP"
+          ? t("waitTypeMissed", p.refDmy || p.refIso, p.session)
+          : t("waitTypeCall", p.dateDmy || p.dateIso, p.session);
+
+        const slotHtml = (p.status === "SCHEDULED" && p.scheduledSlot)
+          ? `<div class="wait-card-slot">📅 ${esc(p.scheduledSlot)}</div>`
+          : "";
+
+        const doneBtnLabel = p.kind === "MISSED_STAMP" ? t("waitDoneStampBtn") : t("waitDoneCallBtn");
+
+        return `
+          <div class="wait-card ${cardCls}">
+            <div class="wait-card-top">
+              <span class="wait-card-title">${esc(headerLabel)}</span>
+              <span class="pill ${pillCls}">${esc(statLbl)}</span>
+            </div>
+            <div class="wait-card-msg">${esc(whoName)} • ${esc(p.message)}</div>
+            ${slotHtml}
+            <div class="wait-card-meta">
+              <span>${esc(t("logFrom", p.caller))}</span>
+              <span>${esc(p.respTime ? `${p.timeStr} → ${p.respTime}` : p.timeStr)}</span>
+            </div>
+            <div class="wait-actions">
+              <button type="button" class="wait-act-btn done" onclick="resolvePendingPing('${esc(p.pingId)}','${esc(p.refIso || "")}')">${esc(doneBtnLabel)}</button>
+              <button type="button" class="wait-act-btn nudge" onclick="remindPendingPing('${esc(p.pingId)}')">${esc(t("waitRemindBtn"))}</button>
+              ${p.kind === "MISSED_STAMP" && p.refIso ? `<button type="button" class="wait-act-btn" onclick="openDateFromPending('${esc(p.refIso)}')">${esc(t("waitOpenDateBtn"))}</button>` : ""}
+              <button type="button" class="wait-act-btn cancel" onclick="cancelPingById('${esc(p.pingId)}','${esc(p.refIso || "")}')">${esc(t("histCancelReportBtn"))}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function remindPendingPing(pingId) {
+      setLed("syncing");
+      try {
+        const res = await callPagerApi("remindPing", { pingId, caller: getActiveCallerName() || "SARA" });
+        if (res && res.ok) showToast(t("waitRemindedToast"));
+      } catch (e) {
+        showToast("Could not send reminder.");
+      } finally {
+        setLed("ok");
+      }
+    }
+
+    async function resolvePendingPing(pingId, refIso) {
+      setLed("syncing");
+      try {
+        const res = await callPagerApi("resolvePing", { pingId, caller: getActiveCallerName() || "SARA" });
+        if (res && res.ok) {
+          syncSharedCounts(res);
+          if (refIso) delete histCacheByIso[refIso];
+          if (activePing && activePing.pingId === pingId && res.ping) {
+            applyIncomingPingUpdate(res.ping, true);
+          }
+          renderPendingTab();
+          showToast(t("waitResolvedToast"));
+        }
+      } catch (e) {
+        showToast("Could not update status.");
+      } finally {
+        setLed("ok");
+      }
+    }
+
+    // =========================================================================
+    // PHOTO COMPRESSION, UPLOAD, CONFIRMATION & ZOOM LIGHTBOX
+    // =========================================================================
+    function compressCliPhoto(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("Could not read photo"));
+        reader.onload = ev => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Invalid image"));
+          img.onload = () => {
+            const maxDim = 1280;
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+              else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleHistPhotoUpload(input) {
+      const files = Array.from(input.files || []);
+      input.value = "";
+      for (const f of files) {
+        if (histPhotos.length >= 4) break;
+        try {
+          const compressedUrl = await compressCliPhoto(f);
+          histPhotos.push(compressedUrl);
+        } catch (e) {}
+      }
+      renderHistThumbs();
+    }
+
+    function renderHistThumbs() {
+      const row = document.getElementById("histThumbRow");
+      if (!histPhotos.length) {
+        row.innerHTML = "";
+        return;
+      }
+      row.innerHTML = histPhotos.map((url, idx) => `
+        <div class="hist-thumb-item">
+          <img src="${url}" alt="Photo ${idx + 1}" onclick="openLightboxPhoto(${idx})">
+          <button type="button" class="hist-thumb-del" onclick="histPhotos.splice(${idx},1); renderHistThumbs();">✕</button>
+        </div>
+      `).join("");
+    }
+
+    function openLightboxPhoto(idx) {
+      const src = histPhotos[idx];
+      if (!src) return;
+      document.getElementById("lbImg").src = src;
+      setLbZoom(1);
+      document.getElementById("lightboxModal").classList.remove("hidden");
+    }
+
+    function setLbZoom(z) {
+      lbZoom = Math.max(1, Math.min(4, z));
+      document.getElementById("lbImg").style.transform = `scale(${lbZoom.toFixed(2)})`;
+      document.getElementById("lbZoomPct").textContent = Math.round(lbZoom * 100) + "%";
+    }
+
+    function stepLbZoom(delta) {
+      setLbZoom(lbZoom + delta);
+    }
+
+    function openMissedStampConfirm() {
+      if (!histSelectedSess || !histDayPayload || !histDayPayload.day) return;
+      const rec = histDayPayload.day;
+      const duty = histSelectedSess === "PM" ? rec.pm : rec.am;
+      const att = histSelectedSess === "PM" ? histDayPayload.pmAttendance : histDayPayload.amAttendance;
+      const targetDisp = duty.isStandby ? t("standbyName") : formatPpkName(duty.name);
+      const noteTxt = String(document.getElementById("histNoteInp").value || "").trim();
+      const caller = getActiveCallerName() || "SARA";
+
+      document.getElementById("cmStampTitle").textContent = t("cmStampTitle");
+      document.getElementById("cmStampEditBtn").textContent = t("cmEdit");
+      const sendBtn = document.getElementById("cmStampSendBtn");
+      sendBtn.disabled = false;
+      sendBtn.textContent = t("cmSend");
+
+      document.getElementById("cmStampBody").innerHTML = `
+        <div><b>Remark:</b> <span style="color:#DC2626;font-weight:800;">MISSED STAMP</span></div>
+        <div><b>Form Date:</b> ${esc(rec.dmy)} (${esc(histSelectedSess)})</div>
+        <div><b>Porter:</b> ${esc(targetDisp)}${!duty.isStandby && att && att.onLeave ? ` <span style="color:#B45309;">(${esc(att.code || "OFF")} • ${esc(t("histPersonalOnly"))})</span>` : ""}</div>
+        <div><b>From:</b> LLS PORTER ${esc(caller)}</div>
+        <div><b>Photos Attached:</b> ${histPhotos.length}</div>
+        ${noteTxt ? `<div><b>Details:</b> ${esc(noteTxt)}</div>` : ""}
+      `;
+      document.getElementById("confirmStampModal").classList.remove("hidden");
+    }
+
+    async function confirmSendMissedStamp() {
+      if (sendingMissedStamp || !histSelectedSess || !histDayPayload || !histDayPayload.day) return;
+      sendingMissedStamp = true;
+      getAudioContext();
+
+      const rec = histDayPayload.day;
+      const duty = histSelectedSess === "PM" ? rec.pm : rec.am;
+      const targetName = duty.isStandby ? "STANDBY" : duty.name;
+      const noteTxt = String(document.getElementById("histNoteInp").value || "").trim();
+      const caller = getActiveCallerName() || "SARA";
+
+      const sendBtn = document.getElementById("cmStampSendBtn");
+      sendBtn.disabled = true;
+      sendBtn.innerHTML = `<span class="spinner"></span> ${esc(t("sendingReportBtn"))}`;
+      setLed("syncing");
+
+      try {
+        const res = await callPagerApi("sendMissedStamp", {
+          refIso: rec.iso,
+          refDmy: rec.dmy,
+          caller,
+          session: histSelectedSess,
+          targetPorter: targetName,
+          noteText: noteTxt,
+          photos: histPhotos.map(b64 => ({ base64: b64 }))
+        });
+
+        if (!res || !res.ok || !res.ping) {
+          throw new Error((res && res.error) || "Could not send Missed Stamp report.");
+        }
+
+        delete histCacheByIso[rec.iso];
+        histPhotos = [];
+        histReportMode = false;
+        histSelectedSess = "";
+        document.getElementById("histNoteInp").value = "";
+
+        closeModal("confirmStampModal");
+        closeModal("historyModal");
+        syncSharedCounts(res);
+        applyIncomingPingUpdate(res.ping, true);
+        setLed("ok");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        scheduleNextPoll();
+      } catch (err) {
+        setLed("error");
+        showToast(err.message || "Failed to send report.");
+      } finally {
+        sendingMissedStamp = false;
+        sendBtn.disabled = false;
+        sendBtn.textContent = t("cmSend");
+      }
+    }
+
+    // =========================================================================
+    // PULL-DOWN-TO-REFRESH & LEFT/RIGHT HISTORY SWIPE GESTURES
     // =========================================================================
     async function triggerPullToRefresh() {
       if (ptrBusy) return;
@@ -2205,6 +3756,7 @@
       pill.classList.add("ready");
       text.textContent = t("ptrRefreshing");
 
+      histCacheByIso = {};
       await loadWeekRoster(true);
 
       wrap.style.height = "0px";
@@ -2214,13 +3766,13 @@
       showToast(t("refreshedToast"));
     }
 
-    (function initPullToRefresh() {
+    (function initGestures() {
       const wrap = document.getElementById("ptrWrap");
       const pill = document.getElementById("ptrPill");
       const text = document.getElementById("ptrText");
       let startY = null, pulling = false, dist = 0;
 
-      const isAnyModalOpen = () => Boolean(document.querySelector(".modal-bg:not(.hidden)"));
+      const isAnyModalOpen = () => Boolean(document.querySelector(".modal-bg:not(.hidden), .install-sheet-bg:not(.hidden)"));
       const onStart = (y, target) => {
         if (ptrBusy || window.scrollY > 0 || isAnyModalOpen() || (target && ["INPUT", "SELECT", "BUTTON", "TEXTAREA", "A"].includes(target.tagName))) return;
         startY = y;
@@ -2249,13 +3801,40 @@
         dist = 0;
       };
 
-      window.addEventListener("touchstart", e => onStart(e.touches[0].clientY, e.target), { passive: true });
-      window.addEventListener("touchmove", e => onMove(e.touches[0].clientY), { passive: true });
+      window.addEventListener("touchstart", e => {
+        if (e.touches.length === 1) onStart(e.touches[0].clientY, e.target);
+      }, { passive: true });
+      window.addEventListener("touchmove", e => {
+        if (e.touches.length === 1) onMove(e.touches[0].clientY);
+      }, { passive: true });
       window.addEventListener("touchend", onEnd);
+
+      // Left / Right swipe between days inside Linen Weighing History
+      const stage = document.getElementById("histSwipeStage");
+      let hStartX = null, hStartY = null;
+      const startSwipe = (x, y, target) => {
+        if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
+        hStartX = x; hStartY = y;
+      };
+      const endSwipe = (x, y) => {
+        if (hStartX === null) return;
+        const dx = x - hStartX;
+        const dy = y - hStartY;
+        hStartX = null; hStartY = null;
+        if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+          stepHistoryDay(dx < 0 ? 1 : -1);
+        }
+      };
+      stage.addEventListener("touchstart", e => {
+        if (e.touches.length === 1) startSwipe(e.touches[0].clientX, e.touches[0].clientY, e.target);
+      }, { passive: true });
+      stage.addEventListener("touchend", e => {
+        if (e.changedTouches.length) endSwipe(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+      });
     })();
 
     // =========================================================================
-    // LANGUAGE, GUIDE MODAL, TOAST & INIT
+    // LANGUAGE, SMART INSTALL POPUP, GUIDE, DIAGNOSTICS & INIT
     // =========================================================================
     function toggleLang() {
       lang = (lang === "en") ? "bm" : "en";
@@ -2266,6 +3845,7 @@
 
     function applyLang() {
       document.getElementById("subRosterLbl").textContent = t("subRoster");
+      document.getElementById("histTopLbl").textContent = t("histBtn");
       document.getElementById("guideTopBtn").textContent = t("guideBtn");
       document.getElementById("langTopBtn").textContent = t("langBtn");
       document.getElementById("legPorterLbl").textContent = t("legPorter");
@@ -2288,6 +3868,7 @@
       renderCallerChips();
       renderDutiesAndForm();
       renderTracker();
+      updateHistoryBadge();
 
       if (!document.getElementById("guideModal").classList.contains("hidden")) {
         document.getElementById("guideContent").innerHTML = t("guideHtml");
@@ -2295,20 +3876,21 @@
       if (!document.getElementById("installModal").classList.contains("hidden")) {
         renderInstallPopupContent();
       }
+      if (!document.getElementById("historyModal").classList.contains("hidden")) {
+        renderHistoryShell();
+        if (histActiveTab === "PENDING") renderPendingTab();
+        else renderHistoryDatePane();
+      }
     }
 
-    // =========================================================================
-    // SMART AUTO-POPUP: INSTALL / ADD TO HOME SCREEN (ANDROID & iOS)
-    // =========================================================================
+    // Smart Auto-Popup: Install / Add to Home Screen
     function isStandaloneMode() {
       try {
         if (window.navigator && window.navigator.standalone === true) return true;
         if (window.matchMedia && (
           window.matchMedia("(display-mode: standalone)").matches ||
           window.matchMedia("(display-mode: fullscreen)").matches
-        )) {
-          return true;
-        }
+        )) return true;
         if (document.referrer && document.referrer.includes("android-app://")) return true;
       } catch (e) {}
       return false;
@@ -2319,11 +3901,8 @@
         try { localStorage.setItem(KEY_INSTALLED, "1"); } catch (e) {}
         return true;
       }
-      // If Chrome did not fire beforeinstallprompt and we recorded an earlier install, suppress auto-popup
       if (!deferredInstallPrompt) {
-        try {
-          if (localStorage.getItem(KEY_INSTALLED) === "1") return true;
-        } catch (e) {}
+        try { if (localStorage.getItem(KEY_INSTALLED) === "1") return true; } catch (e) {}
       }
       return false;
     }
@@ -2341,9 +3920,7 @@
     window.addEventListener("beforeinstallprompt", e => {
       e.preventDefault();
       deferredInstallPrompt = e;
-      // beforeinstallprompt only fires when NOT installed — clear any stale installed flag
       try { localStorage.removeItem(KEY_INSTALLED); } catch (err) {}
-
       const modal = document.getElementById("installModal");
       if (modal && !modal.classList.contains("hidden")) {
         renderInstallPopupContent();
@@ -2381,9 +3958,7 @@
     }
 
     function dismissInstallPopup() {
-      try {
-        localStorage.setItem(KEY_INSTALL_SNOOZE, String(Date.now() + INSTALL_SNOOZE_MS));
-      } catch (e) {}
+      try { localStorage.setItem(KEY_INSTALL_SNOOZE, String(Date.now() + INSTALL_SNOOZE_MS)); } catch (e) {}
       closeModal("installModal");
     }
 
@@ -2414,7 +3989,6 @@
         ? `<div class="install-inapp-warn">${esc(t("instInAppWarn"))}</div>`
         : "";
 
-      // 1. Native 1-Tap Install (Android / Chrome / Edge)
       if (deferredInstallPrompt) {
         body.innerHTML = `
           ${inAppHtml}
@@ -2426,20 +4000,13 @@
         return;
       }
 
-      // 2. iPhone / iPad Safari Visual Guide
       if (isIosDevice()) {
         const shareSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>`;
         body.innerHTML = `
           ${inAppHtml}
           <div class="install-steps">
-            <div class="install-step-row">
-              <span class="install-step-badge">${shareSvg}</span>
-              <span>${t("instIosStep1")}</span>
-            </div>
-            <div class="install-step-row">
-              <span class="install-step-badge">＋</span>
-              <span>${t("instIosStep2")}</span>
-            </div>
+            <div class="install-step-row"><span class="install-step-badge">${shareSvg}</span><span>${t("instIosStep1")}</span></div>
+            <div class="install-step-row"><span class="install-step-badge">＋</span><span>${t("instIosStep2")}</span></div>
           </div>
           <div class="install-actions">
             <button type="button" class="install-later-btn" style="flex:1;" onclick="dismissInstallPopup()">${esc(t("instBtnGotIt"))}</button>
@@ -2448,18 +4015,11 @@
         return;
       }
 
-      // 3. Fallback Android / Browser Menu Instructions
       body.innerHTML = `
         ${inAppHtml}
         <div class="install-steps">
-          <div class="install-step-row">
-            <span class="install-step-badge">⋮</span>
-            <span>${t("instAndStep1")}</span>
-          </div>
-          <div class="install-step-row">
-            <span class="install-step-badge">📲</span>
-            <span>${t("instAndStep2")}</span>
-          </div>
+          <div class="install-step-row"><span class="install-step-badge">⋮</span><span>${t("instAndStep1")}</span></div>
+          <div class="install-step-row"><span class="install-step-badge">📲</span><span>${t("instAndStep2")}</span></div>
         </div>
         <div class="install-actions">
           <button type="button" class="install-later-btn" style="flex:1;" onclick="dismissInstallPopup()">${esc(t("instBtnGotIt"))}</button>
@@ -2507,7 +4067,7 @@
           const hasPng = Array.isArray(mJson.icons) && mJson.icons.some(i => String(i.src || "").includes("icon-192.png"));
           lines.push(hasPng
             ? `✅ <b>manifest.json</b>: Found &amp; linked to PNG icons`
-            : `❌ <b>manifest.json</b>: Still using old SVG manifest — upload new manifest.json`);
+            : `❌ <b>manifest.json</b>: Still using old SVG manifest`);
         }
       } catch (e) {
         lines.push(`❌ <b>manifest.json</b>: Invalid JSON (${esc(e.message)})`);
@@ -2539,12 +4099,10 @@
     }
 
     (function initApp() {
-      const svg = buildLinenPagerIconSvg();
-      document.getElementById("headerAppIcon").innerHTML = svg;
-      document.getElementById("osPopIcon").innerHTML = svg;
-      document.getElementById("installAppIcon").innerHTML = svg;
+      document.getElementById("headerAppIcon").innerHTML = buildLinenPagerIconSvg("hdr");
+      document.getElementById("osPopIcon").innerHTML = buildLinenPagerIconSvg("pop");
+      document.getElementById("installAppIcon").innerHTML = buildLinenPagerIconSvg("ins");
 
-      // Optional ?icons=1 downloader & live diagnostics directly on GitHub Pages
       if (window.location.search.includes("icons=1")) {
         const bar = document.getElementById("iconExportBar");
         bar.classList.remove("hidden");
