@@ -2506,12 +2506,21 @@
           selectedDayIdx = todayIdx !== -1 ? todayIdx : 0;
           autoPickDefaultSessionForDay(selectedDayIdx);
         } else {
-          // If live roster edit assigned a porter to a previously empty/Standby day, keep session valid
+          // If live roster edit assigned or reverted a porter (e.g. Contingency leave <-> Porter #),
+          // keep selectedSession aligned cleanly with the updated roster.
           const curDay = weekDays[selectedDayIdx];
           const refToday = todayIsoGlobal || localTodayIso();
           const isUp = Boolean(curDay && (curDay.isUpcoming || (curDay.iso && curDay.iso > refToday)));
-          if (curDay && !isUp && !selectedSession && (!curDay.am.isStandby || !curDay.pm.isStandby)) {
-            autoPickDefaultSessionForDay(selectedDayIdx);
+          if (curDay && !isUp) {
+            const hasContNow = Array.isArray(curDay.contingency) && curDay.contingency.length > 0;
+            if (!curDay.am.isStandby || !curDay.pm.isStandby) {
+              const selDuty = selectedSession === "PM" ? curDay.pm : (selectedSession === "AM" ? curDay.am : null);
+              if (!selectedSession || (selDuty && selDuty.isStandby)) {
+                autoPickDefaultSessionForDay(selectedDayIdx);
+              }
+            } else if (hasContNow && selectedSession) {
+              selectedSession = "";
+            }
           }
         }
 
@@ -2610,9 +2619,9 @@
             } else if (nextRev !== lastKnownRosterRev) {
               lastKnownRosterRev = nextRev;
               histCacheByIso = {};
-              await loadWeekRoster(true, false);
+              await loadWeekRoster(true, true);
               if (!document.getElementById("historyModal").classList.contains("hidden") && histActiveTab === "DATE" && histDateIso) {
-                fetchHistoryDay(histDateIso, false);
+                fetchHistoryDay(histDateIso, true);
               }
               showToast(t("rosterUpdatedToast"));
               return;
