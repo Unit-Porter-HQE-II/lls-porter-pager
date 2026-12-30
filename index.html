@@ -2068,6 +2068,7 @@
         coverBannerTitle: (ppkName, scopeLbl) => `🔄 ${ppkName} is covering ${scopeLbl} Linen Weighing`,
         coverBannerMsg: "Emergency coverage updated by Unit Porter — ready to call.",
         refreshedToast: "Roster refreshed",
+        rosterUpdatedToast: "🔄 Roster updated",
         instTitle: "Install LLS - Porter HQE II Pager",
         instSub: "Add to your Home Screen for 1-tap calling & instant Pop & Ring alerts.",
         instBtnNow: "📲 Install App",
@@ -2241,6 +2242,7 @@
         coverBannerTitle: (ppkName, scopeLbl) => `🔄 ${ppkName} mengganti Timbangan Linen ${scopeLbl}`,
         coverBannerMsg: "Penggantian kecemasan dikemaskini oleh Unit Porter — sedia dipanggil.",
         refreshedToast: "Jadual disegarkan",
+        rosterUpdatedToast: "🔄 Jadual dikemaskini",
         instTitle: "Pasang LLS - Porter HQE II Pager",
         instSub: "Tambah ke Skrin Utama untuk panggilan 1-sentuhan & amaran Pop & Ring.",
         instBtnNow: "📲 Pasang Aplikasi",
@@ -2319,6 +2321,7 @@
     let openMissedDates = {};
     let lastNotifiedPingState = "";
     let lastNotifiedCoverStamp = 0;
+    let lastKnownRosterRev = "";
 
     // Linen Weighing History state
     let histActiveTab = "DATE"; // "DATE" | "PENDING"
@@ -2495,12 +2498,21 @@
         showError("");
         weekDays = Array.isArray(res.days) ? res.days : [];
         weekRangeText = res.weekRangeLabel || res.tabName || "";
+        if (res.rosterRev) lastKnownRosterRev = String(res.rosterRev);
         syncSharedCounts(res);
 
         if (!keepCurrentDaySelection || selectedDayIdx >= weekDays.length) {
           const todayIdx = weekDays.findIndex(d => d.isToday);
           selectedDayIdx = todayIdx !== -1 ? todayIdx : 0;
           autoPickDefaultSessionForDay(selectedDayIdx);
+        } else {
+          // If live roster edit assigned a porter to a previously empty/Standby day, keep session valid
+          const curDay = weekDays[selectedDayIdx];
+          const refToday = todayIsoGlobal || localTodayIso();
+          const isUp = Boolean(curDay && (curDay.isUpcoming || (curDay.iso && curDay.iso > refToday)));
+          if (curDay && !isUp && !selectedSession && (!curDay.am.isStandby || !curDay.pm.isStandby)) {
+            autoPickDefaultSessionForDay(selectedDayIdx);
+          }
         }
 
         const todayDay = weekDays.find(d => d.isToday);
@@ -2573,7 +2585,7 @@
         (activePing && activePing.status !== "ARRIVED" && activePing.status !== "CANCELLED") ||
         pendingPings.length > 0
       );
-      const delayMs = hasOpen ? 4500 : 25000;
+      const delayMs = hasOpen ? 4500 : 15000;
       pollTimer = setTimeout(pollLiveStatus, delayMs);
     }
 
@@ -2588,6 +2600,23 @@
 
           if (res.ping) {
             applyIncomingPingUpdate(res.ping, false);
+          }
+
+          // Instant trigger detection: if Roster sheet was edited, auto-refresh open screens right away
+          if (res.rosterRev) {
+            const nextRev = String(res.rosterRev);
+            if (!lastKnownRosterRev) {
+              lastKnownRosterRev = nextRev;
+            } else if (nextRev !== lastKnownRosterRev) {
+              lastKnownRosterRev = nextRev;
+              histCacheByIso = {};
+              await loadWeekRoster(true, false);
+              if (!document.getElementById("historyModal").classList.contains("hidden") && histActiveTab === "DATE" && histDateIso) {
+                fetchHistoryDay(histDateIso, false);
+              }
+              showToast(t("rosterUpdatedToast"));
+              return;
+            }
           }
 
           const nextPendingJson = JSON.stringify(pendingPings.map(x => `${x.pingId}:${x.status}:${x.scheduledSlot || ""}`));
@@ -3478,6 +3507,192 @@
       }
     }
 
+    function setLogFilter(key) {
+      logFilterKey = key;
+      renderSelectedDayLog();
+    }
+
+    function buildLogItemHtml(entry) {
+      const whoName = entry.responder
+        ? formatPpkName(entry.responder)
+        : (!entry.targetPorter || entry.targetPorter === "STANDBY" ? t("standbyName") : formatPpkName(entry.targetPorter));
+
+      let itemCls = "";
+      let pillCls = "pill-amber";
+      let statLbl = t("logStatPending");
+
+      if (entry.status === "FINISHING") {
+        pillCls = "pill-amber"; statLbl = t("logStatFinishing");
+      } else if (entry.status === "OTW") {
+        pillCls = "pill-blue"; statLbl = t("logStatOtw");
+      } else if (entry.status === "COVER") {
+        pillCls = "pill-blue"; statLbl = t("logStatCover");
+      } else if (entry.status === "SCHEDULED") {
+        itemCls = "is-scheduled"; pillCls = "pill-blue"; statLbl = t("logStatScheduled");
+      } else if (entry.status === "ARRIVED") {
+        itemCls = "is-done";
+        pillCls = "pill-green";
+        statLbl = (entry.kind === "MISSED_STAMP") ? t("logStatStamped") : t("logStatArrived");
+      } else if (entry.status === "CANCELLED") {
+        itemCls = "is-cancelled";
+        pillCls = "pill-slate";
+        statLbl = t("logStatCancelled");
+      } else if (entry.kind === "MISSED_STAMP") {
+        itemCls = "is-missed";
+        pillCls = "pill-red";
+        statLbl = t("logStatPending");
+      }
+
+      let displayMsg = entry.message || "";
+      if (entry.kind === "MISSED_STAMP") {
+        const refDate = entry.refDmy || entry.dateDmy || "";
+        if (entry.status === "CANCELLED") {
+          displayMsg = t("logCancelledStampMsg", refDate, entry.session, entry.noteText || "");
+        } else if (entry.status === "ARRIVED") {
+          displayMsg = t("logStampedStampMsg", refDate, entry.session, entry.noteText || "");
+        } else if (entry.status === "SCHEDULED") {
+          displayMsg = t("logScheduledStampMsg", refDate, entry.session, entry.noteText || "");
+        }
+      }
+
+      const timeTrail = entry.respTime ? `${entry.timeStr} → ${entry.respTime}` : (entry.timeStr || "");
+      const schedLine = (entry.status === "SCHEDULED" && entry.scheduledSlot)
+        ? `<div style="margin-top:3px;font-size:10.8px;font-weight:800;color:#1E40AF;">📅 ${esc(entry.scheduledSlot)}</div>`
+        : "";
+
+      return `
+        <div class="hist-log-item ${itemCls}">
+          <div class="hist-log-top">
+            <span class="hist-log-who">${esc(entry.session)} • ${esc(whoName)}</span>
+            <span class="pill ${pillCls}">${esc(statLbl)}</span>
+          </div>
+          <div class="hist-log-msg" style="${entry.status === "CANCELLED" ? "color:#64748B;text-decoration:line-through;" : ""}">${esc(displayMsg)}</div>
+          ${schedLine}
+          <div class="hist-log-meta">
+            <span>${esc(t("logFrom", entry.caller))}</span>
+            <span>${esc(timeTrail)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSelectedDayLog() {
+      const data = histDayPayload;
+      if (!data || !data.day) return;
+      const rec = data.day;
+      const rawDayLogs = Array.isArray(data.logs) ? data.logs : [];
+      const dLbl = lang === "bm" ? rec.dayBm : rec.dayShort;
+
+      document.getElementById("dayLogCardTitle").textContent = t("dayLogTitle", rawDayLogs.length);
+      document.getElementById("dayLogDatePill").textContent = (rec.iso === (todayIsoGlobal || localTodayIso()))
+        ? `${t("todayTag")} • ${dLbl}, ${rec.dmy}`
+        : `${dLbl}, ${rec.dmy}`;
+
+      const filters = [
+        { key: "ALL", label: t("logFilterAll") },
+        { key: "CALLS", label: t("logFilterCalls") },
+        { key: "MISSED", label: t("logFilterMissed") },
+        { key: "DONE", label: t("logFilterDone") },
+        { key: "CANCELLED", label: t("logFilterCancelled") }
+      ];
+      document.getElementById("dayLogFilterBar").innerHTML = filters.map(f => `
+        <button type="button" class="log-filter-chip ${logFilterKey === f.key ? "active" : ""}" onclick="setLogFilter('${f.key}')">${esc(f.label)}</button>
+      `).join("");
+
+      let filtered = rawDayLogs;
+      if (logFilterKey === "CALLS") {
+        filtered = rawDayLogs.filter(e => e.kind !== "MISSED_STAMP");
+      } else if (logFilterKey === "MISSED") {
+        filtered = rawDayLogs.filter(e => e.kind === "MISSED_STAMP" && e.status !== "CANCELLED");
+      } else if (logFilterKey === "DONE") {
+        filtered = rawDayLogs.filter(e => e.status === "ARRIVED");
+      } else if (logFilterKey === "CANCELLED") {
+        filtered = rawDayLogs.filter(e => e.status === "CANCELLED");
+      }
+
+      const listEl = document.getElementById("dayLogList");
+      if (!rawDayLogs.length) {
+        listEl.innerHTML = `<div class="hist-log-empty">${esc(t("dayLogEmpty", rec.dmy))}</div>`;
+        return;
+      }
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="hist-log-empty">${esc(t("logEmptyFiltered"))}</div>`;
+        return;
+      }
+      listEl.innerHTML = filtered.map(e => buildLogItemHtml(e)).join("");
+    }
+
+    function renderPendingTab() {
+      const wrap = document.getElementById("pendingListWrap");
+      if (!pendingPings.length) {
+        wrap.innerHTML = `<div class="wait-empty">${esc(t("pendingEmpty"))}</div>`;
+        return;
+      }
+
+      wrap.innerHTML = pendingPings.map(p => {
+        const whoName = p.responder
+          ? formatPpkName(p.responder)
+          : (!p.targetPorter || p.targetPorter === "STANDBY" ? t("standbyName") : formatPpkName(p.targetPorter));
+
+        let cardCls = p.kind === "MISSED_STAMP" ? "is-missed" : "";
+        let pillCls = p.kind === "MISSED_STAMP" ? "pill-red" : "pill-amber";
+        let statLbl = t("logStatPending");
+
+        if (p.status === "FINISHING") {
+          pillCls = "pill-amber"; statLbl = t("logStatFinishing");
+        } else if (p.status === "OTW") {
+          cardCls = "is-otw"; pillCls = "pill-blue"; statLbl = t("logStatOtw");
+        } else if (p.status === "COVER") {
+          cardCls = "is-otw"; pillCls = "pill-blue"; statLbl = t("logStatCover");
+        } else if (p.status === "SCHEDULED") {
+          cardCls = "is-scheduled"; pillCls = "pill-blue"; statLbl = t("logStatScheduled");
+        }
+
+        const headerLabel = p.kind === "MISSED_STAMP"
+          ? t("waitTypeMissed", p.refDmy || p.refIso, p.session)
+          : t("waitTypeCall", p.dateDmy || p.dateIso, p.session);
+
+        const slotHtml = (p.status === "SCHEDULED" && p.scheduledSlot)
+          ? `<div class="wait-card-slot">📅 ${esc(p.scheduledSlot)}</div>`
+          : "";
+
+        const doneBtnLabel = p.kind === "MISSED_STAMP" ? t("waitDoneStampBtn") : t("waitDoneCallBtn");
+
+        return `
+          <div class="wait-card ${cardCls}">
+            <div class="wait-card-top">
+              <span class="wait-card-title">${esc(headerLabel)}</span>
+              <span class="pill ${pillCls}">${esc(statLbl)}</span>
+            </div>
+            <div class="wait-card-msg">${esc(whoName)} • ${esc(p.message)}</div>
+            ${slotHtml}
+            <div class="wait-card-meta">
+              <span>${esc(t("logFrom", p.caller))}</span>
+              <span>${esc(p.respTime ? `${p.timeStr} → ${p.respTime}` : p.timeStr)}</span>
+            </div>
+            <div class="wait-actions">
+              <button type="button" class="wait-act-btn done" onclick="resolvePendingPing('${esc(p.pingId)}','${esc(p.refIso || "")}')">${esc(doneBtnLabel)}</button>
+              <button type="button" class="wait-act-btn nudge" onclick="remindPendingPing('${esc(p.pingId)}')">${esc(t("waitRemindBtn"))}</button>
+              ${p.kind === "MISSED_STAMP" && p.refIso ? `<button type="button" class="wait-act-btn" onclick="openDateFromPending('${esc(p.refIso)}')">${esc(t("waitOpenDateBtn"))}</button>` : ""}
+              <button type="button" class="wait-act-btn cancel" onclick="cancelPingById('${esc(p.pingId)}','${esc(p.refIso || "")}')">${esc(t("histCancelReportBtn"))}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function remindPendingPing(pingId) {
+      setLed("syncing");
+      try {
+        const res = await callPagerApi("remindPing", { pingId, caller: getActiveCallerName() || "SARA" });
+        if (res && res.ok) showToast(t("waitRemindedToast"));
+      } catch (e) {
+        showToast("Could not send reminder.");
+      } finally {
+        setLed("ok");
+      }
+    }
+
     async function resolvePendingPing(pingId, refIso) {
       setLed("syncing");
       try {
@@ -3664,6 +3879,69 @@
 
     async function confirmSendMissedStamp() {
       if (sendingMissedStamp || !histSelectedSess || histPhotos.length === 0 || !histDayPayload || !histDayPayload.day) return;
+      getAudioContext();
+
+      const rec = histDayPayload.day;
+      const duty = histSelectedSess === "PM" ? rec.pm : rec.am;
+      const caller = getActiveCallerName() || "SARA";
+      const noteText = String(document.getElementById("histNoteInp").value || "").trim();
+
+      sendingMissedStamp = true;
+      const sendBtn = document.getElementById("cmStampSendBtn");
+      sendBtn.disabled = true;
+      sendBtn.innerHTML = `<span class="spinner"></span> ${esc(t("sendingReportBtn"))}`;
+      setLed("syncing");
+      showError("");
+
+      try {
+        const res = await callPagerApi("sendMissedStamp", {
+          refIso: rec.iso,
+          refDmy: rec.dmy,
+          caller,
+          session: histSelectedSess,
+          targetPorter: duty.isStandby ? "STANDBY" : duty.name,
+          noteText,
+          photos: histPhotos.slice()
+        });
+
+        if (!res || !res.ok || !res.ping) {
+          throw new Error((res && res.error) || "Could not send Missed Stamp report.");
+        }
+
+        delete histCacheByIso[rec.iso];
+        histPhotos = [];
+        histReportMode = false;
+        histSelectedSess = "";
+        const noteEl = document.getElementById("histNoteInp");
+        if (noteEl) noteEl.value = "";
+
+        closeModal("confirmStampModal");
+        closeModal("historyModal");
+        syncSharedCounts(res);
+        applyIncomingPingUpdate(res.ping, true);
+        setLed("ok");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        scheduleNextPoll();
+      } catch (err) {
+        setLed("error");
+        showToast(err.message || "Failed to send report.");
+      } finally {
+        sendingMissedStamp = false;
+        sendBtn.disabled = false;
+        sendBtn.textContent = t("cmSend");
+        updateHistSendState();
+      }
+    }
+
+    // =========================================================================
+    // PULL-DOWN-TO-REFRESH & HISTORY SWIPE GESTURES
+    // =========================================================================
+    async function triggerPullToRefresh() {
+      if (ptrBusy) return;
+      ptrBusy = true;
+      const wrap = document.getElementById("ptrWrap");
+      const pill = document.getElementById("ptrPill");
+      const text = document.getElementById("ptrText");
 
       wrap.style.height = "46px";
       pill.classList.add("ready");
