@@ -38,6 +38,9 @@
       --red: #DC2626;
       --red-bg: #FEF2F2;
       --red-bd: #FECACA;
+      --purple: #7C3AED;
+      --purple-bg: #F5F3FF;
+      --purple-bd: #DDD6FE;
     }
 
     *, *::before, *::after {
@@ -334,42 +337,171 @@
       font-weight: 800;
     }
 
-    /* Weekly Schedule Strip Right Below Header */
+    /* Persistent Developer Mode Dock (Visible Only While Unlocked; Auto-Locks on App Exit) */
+    .dev-active-bar {
+      background: linear-gradient(90deg, #1E1B4B, #312E81);
+      border-top: 1px solid rgba(167, 139, 250, 0.35);
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      color: #F5F3FF;
+    }
+    .dev-bar-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+    .dev-bar-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .dev-mini-btn {
+      height: 25px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(196, 181, 253, 0.42);
+      background: rgba(255, 255, 255, 0.12);
+      color: #EDE9FE;
+      font-size: 10.2px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+    .dev-mini-btn.test-on {
+      background: #7C3AED;
+      border-color: #C4B5FD;
+      color: #FFFFFF;
+      box-shadow: 0 0 0 2px rgba(167, 139, 250, 0.28);
+    }
+    .dev-mini-btn.lock {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(252, 165, 165, 0.5);
+      color: #FEE2E2;
+    }
+
+    /* Swipeable & Week-Snapping Weekly Schedule Strip */
     .week-strip-wrap {
       background: #FFFFFF;
       border-bottom: 1px solid var(--border);
-      padding: 8px 10px 10px;
+      padding: 8px 10px 9px;
     }
     .week-strip-hdr {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      margin-bottom: 10px;
+      margin-bottom: 5px;
       font-size: 10.5px;
       font-weight: 800;
       color: var(--slate);
       text-transform: uppercase;
       letter-spacing: 0.3px;
     }
+    .week-hdr-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+    .week-nav-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--navy);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .week-nav-btn:disabled { opacity: 0.35; cursor: default; }
+    .week-today-btn {
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 999px;
+      border: 1px solid var(--blue-bd);
+      background: var(--blue-bg);
+      color: #1E40AF;
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: none;
+      cursor: pointer;
+      white-space: nowrap;
+    }
     .week-legend {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-size: 10px;
+      gap: 7px;
+      font-size: 9.8px;
       font-weight: 700;
       text-transform: none;
+      flex-shrink: 0;
     }
     .leg-item { display: inline-flex; align-items: center; gap: 3px; color: #334155; }
     .leg-dot { width: 7px; height: 7px; border-radius: 999px; display: inline-block; }
     .leg-dot.porter { background: var(--green); }
     .leg-dot.cont { background: var(--amber); }
 
+    .week-carousel {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      scroll-behavior: smooth;
+    }
+    .week-carousel::-webkit-scrollbar { display: none; }
+    .week-slide {
+      flex: 0 0 100%;
+      width: 100%;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      padding-top: 8px;
+    }
     .week-grid {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 4px;
     }
+    .week-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 7px;
+    }
+    .week-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      border: none;
+      padding: 0;
+      background: #CBD5E1;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .week-dot.active {
+      width: 18px;
+      background: var(--navy);
+    }
+
     .day-pill {
       border: 1.5px solid #E2E8F0;
       background: #F8FAFC;
@@ -385,6 +517,7 @@
       transition: all 0.15s;
     }
     .day-pill:hover { border-color: #94A3B8; background: #FFFFFF; }
+    .day-pill.is-past:not(.active) { opacity: 0.82; }
     .day-pill.active {
       background: var(--navy);
       border-color: var(--navy);
@@ -465,12 +598,13 @@
       font-weight: 800;
       text-transform: none;
     }
-    .pill-green { background: var(--green-bg); color: var(--green-tx); border: 1px solid var(--green-bd); }
-    .pill-amber { background: var(--amber-bg); color: var(--amber-tx); border: 1px solid var(--amber-bd); }
-    .pill-blue  { background: var(--blue-bg); color: #1E40AF; border: 1px solid var(--blue-bd); }
-    .pill-red   { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
-    .pill-navy  { background: #E2E8F0; color: var(--navy); }
-    .pill-slate { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; }
+    .pill-green  { background: var(--green-bg); color: var(--green-tx); border: 1px solid var(--green-bd); }
+    .pill-amber  { background: var(--amber-bg); color: var(--amber-tx); border: 1px solid var(--amber-bd); }
+    .pill-blue   { background: var(--blue-bg); color: #1E40AF; border: 1px solid var(--blue-bd); }
+    .pill-red    { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-bd); }
+    .pill-purple { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-bd); }
+    .pill-navy   { background: #E2E8F0; color: var(--navy); }
+    .pill-slate  { background: #F1F5F9; color: #475569; border: 1px solid #CBD5E1; }
 
     /* Error Box */
     .err-banner {
@@ -715,7 +849,7 @@
     }
     .specify-wrap.standby-mode .field-lbl { color: var(--amber-tx); }
 
-    /* Call Button (Greyed Out When Standby Gate or Upcoming Date Active) */
+    /* Call Button (Greyed Out When Standby Gate, Past Date, or Upcoming Date Active) */
     .call-btn {
       width: 100%;
       padding: 14px 15px;
@@ -732,6 +866,10 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
+    }
+    .call-btn.is-dev-test:not(:disabled) {
+      background: linear-gradient(135deg, #7C3AED, #5B21B6);
+      box-shadow: 0 6px 16px rgba(124, 58, 237, 0.3);
     }
     .call-btn:active:not(:disabled) { transform: scale(0.98); }
     .call-btn:disabled {
@@ -751,10 +889,23 @@
       padding: 7px 10px;
       text-align: center;
     }
-    .gate-hint.upcoming {
+    .gate-hint.upcoming,
+    .gate-hint.locked {
       color: #475569;
       background: #F1F5F9;
       border-color: #CBD5E1;
+    }
+    .past-missed-btn {
+      margin-top: 7px;
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1.5px solid var(--red-bd);
+      background: var(--red-bg);
+      color: #991B1B;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     /* Live Call Tracker Banner */
@@ -766,11 +917,12 @@
       background: var(--blue-bg);
       transition: opacity 0.35s ease, transform 0.35s ease;
     }
-    .tracker-card.waiting   { background: #FFFBEB; border-color: #FCD34D; }
-    .tracker-card.otw       { background: #EFF6FF; border-color: #93C5FD; }
-    .tracker-card.cover     { background: #EEF2FF; border-color: #818CF8; }
-    .tracker-card.scheduled { background: #EFF6FF; border-color: #60A5FA; }
-    .tracker-card.arrived   { background: #ECFDF5; border-color: #6EE7B7; }
+    .tracker-card.waiting    { background: #FFFBEB; border-color: #FCD34D; }
+    .tracker-card.otw        { background: #EFF6FF; border-color: #93C5FD; }
+    .tracker-card.cover      { background: #EEF2FF; border-color: #818CF8; }
+    .tracker-card.scheduled  { background: #EFF6FF; border-color: #60A5FA; }
+    .tracker-card.arrived    { background: #ECFDF5; border-color: #6EE7B7; }
+    .tracker-card.is-dev-test { border-style: dashed; box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.16); }
     .tracker-card.fading-out { opacity: 0; transform: translateY(-6px); }
     .tracker-top {
       display: flex;
@@ -794,7 +946,7 @@
       cursor: pointer;
     }
 
-    /* Trademark Footer */
+    /* Trademark Footer (5-Tap Developer Mode Trigger) */
     .trademark-footer {
       padding: 10px 14px 24px;
       text-align: center;
@@ -809,6 +961,15 @@
       border-radius: 10px;
       background: rgba(255, 255, 255, 0.82);
       border: 1px solid #E2E8F0;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+    .trademark-inner:active { transform: scale(0.97); }
+    .trademark-inner.dev-on {
+      border-color: var(--purple-bd);
+      background: var(--purple-bg);
     }
     .tm-cap {
       font-size: 9px;
@@ -1138,6 +1299,43 @@
       border-color: var(--navy);
       color: #FFFFFF;
     }
+
+    /* Dev-Only Inline Bulk / Separate Log Delete Bar inside History */
+    .dev-log-bar {
+      background: var(--purple-bg);
+      border: 1px solid var(--purple-bd);
+      border-radius: 9px;
+      padding: 7px 8px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .dev-log-bar-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .dev-log-btn {
+      padding: 4px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--purple-bd);
+      background: #FFFFFF;
+      color: #5B21B6;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .dev-log-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .dev-log-btn.danger {
+      background: var(--red-bg);
+      border-color: var(--red-bd);
+      color: var(--red);
+    }
+
     .hist-log-list {
       display: flex;
       flex-direction: column;
@@ -1164,6 +1362,21 @@
     .hist-log-item.is-scheduled { border-left: 3px solid var(--blue); }
     .hist-log-item.is-done      { border-left: 3px solid var(--green); }
     .hist-log-item.is-cancelled { border-left: 3px solid #94A3B8; opacity: 0.84; }
+    .hist-log-item.dev-selected { background: #FAF5FF; border-color: #C4B5FD; }
+    .hist-log-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .log-chk {
+      margin-top: 2px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--purple);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .hist-log-body { min-width: 0; flex: 1; }
     .hist-log-top {
       display: flex;
       align-items: center;
@@ -1171,6 +1384,25 @@
       gap: 6px;
       flex-wrap: wrap;
       margin-bottom: 3px;
+    }
+    .hist-log-top-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .log-del-one {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1px solid var(--red-bd);
+      background: var(--red-bg);
+      color: var(--red);
+      font-size: 11px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .hist-log-who { font-weight: 800; color: #0F172A; }
     .hist-log-msg { color: #1E293B; font-weight: 700; line-height: 1.35; }
@@ -1346,6 +1578,257 @@
     .guide-block ul, .guide-block ol { margin: 0; padding-left: 18px; }
     .guide-block li { margin-bottom: 4px; }
 
+    /* Developer Mode Lock Screen (Passcode + Biometrics) */
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 12px 0 10px;
+    }
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid #94A3B8;
+      background: #FFFFFF;
+      transition: all 0.14s;
+    }
+    .pin-dot.filled {
+      background: var(--navy);
+      border-color: var(--navy);
+      transform: scale(1.1);
+    }
+    .pin-dot.err {
+      background: var(--red);
+      border-color: var(--red);
+    }
+    .dev-lock-msg {
+      text-align: center;
+      min-height: 18px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--slate);
+      margin-bottom: 10px;
+    }
+    .dev-lock-msg.err { color: var(--red); }
+    .pin-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-width: 260px;
+      margin: 0 auto 11px;
+    }
+    .pin-key {
+      height: 48px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: #F8FAFC;
+      color: var(--navy);
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .pin-key:active { background: #E2E8F0; transform: scale(0.97); }
+    .pin-key.fn { font-size: 12px; color: var(--slate); }
+    .dev-bio-btn {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 11px;
+      border: 1.5px solid var(--purple-bd);
+      background: var(--purple-bg);
+      color: #5B21B6;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .dev-bio-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Developer Console Modal (Error Log | Live Test | Security) */
+    .dev-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 4px;
+      background: #F1F5F9;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 11px;
+    }
+    .dev-tab-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      border-radius: 7px;
+      padding: 7px 4px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .dev-tab-btn.active {
+      background: #312E81;
+      color: #FFFFFF;
+    }
+    .dev-tab-cnt {
+      background: #EF4444;
+      color: #FFFFFF;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 0 5px;
+      border-radius: 999px;
+      min-width: 16px;
+      height: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dev-action-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 9px;
+    }
+    .dev-act-btn {
+      flex: 1;
+      min-width: 85px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--navy);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .dev-act-btn.primary { background: var(--blue-bg); border-color: var(--blue-bd); color: #1E40AF; }
+    .dev-act-btn.danger  { background: var(--red-bg); border-color: var(--red-bd); color: var(--red); }
+
+    .err-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 46vh;
+      overflow-y: auto;
+    }
+    .err-item {
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      border-left: 3px solid #DC2626;
+      border-radius: 9px;
+      padding: 8px 9px;
+      font-size: 11.2px;
+    }
+    .err-item.warn { background: #FFFBEB; border-color: #FDE68A; border-left-color: #D97706; }
+    .err-item.info { background: #F8FAFC; border-color: #E2E8F0; border-left-color: #2563EB; }
+    .err-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+    .err-src { font-weight: 800; color: #0F172A; font-size: 10.5px; text-transform: uppercase; }
+    .err-time { font-size: 10px; color: #64748B; font-weight: 700; }
+    .err-msg { font-weight: 700; color: #1E293B; word-break: break-word; }
+    .err-detail {
+      margin-top: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      color: #475569;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 6px;
+      padding: 5px 6px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .err-copy-btn {
+      margin-top: 5px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--navy);
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .dev-sec-card {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+    .dev-sec-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .dev-sec-title { font-size: 12px; font-weight: 800; color: var(--navy); }
+    .dev-sec-sub { font-size: 11.2px; color: #475569; line-height: 1.42; margin: 0 0 9px; }
+    .dev-seg-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+    .dev-seg-row.three { grid-template-columns: 1fr 1fr 1fr; }
+    .dev-seg-btn {
+      padding: 8px 6px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--navy);
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .dev-seg-btn.active {
+      background: var(--purple-bg);
+      border-color: var(--purple);
+      color: #5B21B6;
+    }
+    .dev-inp {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 12.5px;
+      background: #FFFFFF;
+      color: #0F172A;
+      margin-bottom: 7px;
+    }
+    .dev-primary-btn {
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 9px;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .dev-primary-btn.purple { background: var(--purple); }
+    .dev-danger-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--red-bd);
+      border-radius: 9px;
+      background: var(--red-bg);
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     /* Smart Auto-Popup: Install / Add to Home Screen Bottom Sheet */
     .install-sheet-bg {
       position: fixed;
@@ -1504,8 +1987,7 @@
     }
     .hidden { display: none !important; }
   </style>
-</head>
-<body>
+</head><body>
   <div class="app-shell">
 
     <!-- OS-Style Pop & Ring Notification Banner -->
@@ -1529,7 +2011,7 @@
       </div>
     </div>
 
-    <!-- Sticky App Header (Pop & Ring on Right) + Utility Bar (History | Guide | BM) -->
+    <!-- Sticky App Header (Pop & Ring on Right) + Utility Bar (History | Guide | BM) + Dev Bar -->
     <div class="topbar-wrap">
       <div class="topbar-main">
         <div class="brand">
@@ -1556,18 +2038,34 @@
         <button type="button" id="guideTopBtn" class="top-btn" onclick="openGuideModal()">📖 Guide</button>
         <button type="button" id="langTopBtn" class="top-btn lang" onclick="toggleLang()">🌐 BM</button>
       </div>
+
+      <!-- Persistent Developer Mode Bar (Visible Only While Unlocked; Auto-Locks on App Exit) -->
+      <div id="devActiveBar" class="dev-active-bar hidden">
+        <span class="dev-bar-left">🛠️ DEV MODE</span>
+        <div class="dev-bar-actions">
+          <button type="button" id="devBarTestBtn" class="dev-mini-btn" onclick="toggleDevTestMode()">🧪 Live Test: OFF</button>
+          <button type="button" class="dev-mini-btn" onclick="openDevConsole()">⚙️ Console</button>
+          <button type="button" class="dev-mini-btn lock" onclick="lockDevMode(false)">🔒 Lock</button>
+        </div>
+      </div>
     </div>
 
-    <!-- Weekly Schedule Strip Right Below Header -->
+    <!-- Swipeable & Week-Snapping Weekly Schedule Strip Right Below Header -->
     <div class="week-strip-wrap">
       <div class="week-strip-hdr">
-        <span id="weekRangeLbl">📅 Weekly Schedule</span>
+        <div class="week-hdr-left">
+          <button type="button" id="weekPrevBtn" class="week-nav-btn" onclick="stepWeekSlide(-1)" aria-label="Previous week">‹</button>
+          <span id="weekRangeLbl">📅 Weekly Schedule</span>
+          <button type="button" id="weekNextBtn" class="week-nav-btn" onclick="stepWeekSlide(1)" aria-label="Next week">›</button>
+          <button type="button" id="weekTodayBtn" class="week-today-btn hidden" onclick="jumpToTodayWeek()">↩ Today</button>
+        </div>
         <div class="week-legend">
           <span class="leg-item"><span class="leg-dot porter"></span><span id="legPorterLbl">Porter</span></span>
           <span class="leg-item"><span class="leg-dot cont"></span><span id="legContLbl">Contingency</span></span>
         </div>
       </div>
-      <div id="weekGrid" class="week-grid"></div>
+      <div id="weekCarousel" class="week-carousel"></div>
+      <div id="weekDots" class="week-dots"></div>
     </div>
 
     <div class="wrap">
@@ -1632,12 +2130,13 @@
 
         <button type="button" id="callBtn" class="call-btn" onclick="sendLinenPing()">🔔 Call On-Duty Porter</button>
         <div id="gateHint" class="gate-hint hidden"></div>
+        <button type="button" id="pastMissedBtn" class="past-missed-btn hidden" onclick="openPastDateMissedStamp()">⚠️ Report Missed Stamp for This Date</button>
       </div>
     </div>
 
-    <!-- Creator Trademark -->
+    <!-- Creator Trademark (Tap 5× to Open Developer Mode) -->
     <div class="trademark-footer">
-      <div class="trademark-inner">
+      <div id="trademarkInner" class="trademark-inner" onclick="handleTrademarkTap()">
         <span id="tmCap" class="tm-cap">Developed &amp; Maintained by</span>
         <span class="tm-name">PPK George Chan, Unit Porter HQE II</span>
       </div>
@@ -1727,6 +2226,8 @@
                 <span id="dayLogDatePill" class="pill pill-slate"></span>
               </div>
               <div id="dayLogFilterBar" class="log-filter-row"></div>
+              <!-- Dev-Only Inline Separate & Bulk Log Delete Bar (Hidden for Staff) -->
+              <div id="devLogBar" class="dev-log-bar hidden"></div>
               <div id="dayLogList" class="hist-log-list"></div>
             </div>
           </div>
@@ -1785,6 +2286,129 @@
     </div>
   </div>
 
+  <!-- Developer Mode Lock Screen Modal (Passcode + WebAuthn Biometrics) -->
+  <div id="devLockModal" class="modal-bg top-layer hidden" onclick="if(event.target.id==='devLockModal') closeModal('devLockModal')">
+    <div class="modal-card" style="max-width:360px;">
+      <div class="modal-hdr">
+        <h3>🔐 Developer Mode</h3>
+        <button type="button" class="modal-close" onclick="closeModal('devLockModal')" aria-label="Close">✕</button>
+      </div>
+      <div class="pin-dots" id="pinDots">
+        <span class="pin-dot"></span><span class="pin-dot"></span>
+        <span class="pin-dot"></span><span class="pin-dot"></span>
+      </div>
+      <div id="devLockMsg" class="dev-lock-msg">Enter 4-digit passcode to unlock</div>
+      <div class="pin-pad">
+        <button type="button" class="pin-key" onclick="devPinTap('1')">1</button>
+        <button type="button" class="pin-key" onclick="devPinTap('2')">2</button>
+        <button type="button" class="pin-key" onclick="devPinTap('3')">3</button>
+        <button type="button" class="pin-key" onclick="devPinTap('4')">4</button>
+        <button type="button" class="pin-key" onclick="devPinTap('5')">5</button>
+        <button type="button" class="pin-key" onclick="devPinTap('6')">6</button>
+        <button type="button" class="pin-key" onclick="devPinTap('7')">7</button>
+        <button type="button" class="pin-key" onclick="devPinTap('8')">8</button>
+        <button type="button" class="pin-key" onclick="devPinTap('9')">9</button>
+        <button type="button" class="pin-key fn" onclick="devPinClear()">CLR</button>
+        <button type="button" class="pin-key" onclick="devPinTap('0')">0</button>
+        <button type="button" class="pin-key fn" onclick="devPinBack()">⌫</button>
+      </div>
+      <button type="button" id="devBioUnlockBtn" class="dev-bio-btn" onclick="unlockDevWithBiometrics()">👆 Unlock with Face ID / Fingerprint</button>
+    </div>
+  </div>
+
+  <!-- Developer Mode Console Modal (Error Log | Live Test | Security) -->
+  <div id="devConsoleModal" class="modal-bg top-layer hidden" onclick="if(event.target.id==='devConsoleModal') closeModal('devConsoleModal')">
+    <div class="modal-card">
+      <div class="modal-hdr">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <h3>🛠️ Developer Console</h3>
+          <span class="pill pill-purple">Auto-locks on app exit</span>
+        </div>
+        <button type="button" class="modal-close" onclick="closeModal('devConsoleModal')" aria-label="Close">✕</button>
+      </div>
+
+      <div class="dev-tabs">
+        <button type="button" id="devTabErr" class="dev-tab-btn active" onclick="switchDevTab('ERR')">
+          <span>🐞 Error Log</span>
+          <span id="devErrBadge" class="dev-tab-cnt hidden">0</span>
+        </button>
+        <button type="button" id="devTabTest" class="dev-tab-btn" onclick="switchDevTab('TEST')">
+          <span>🧪 Live Test</span>
+        </button>
+        <button type="button" id="devTabSec" class="dev-tab-btn" onclick="switchDevTab('SEC')">
+          <span>🔐 Security</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: ERROR LOG -->
+      <div id="devPaneErr">
+        <div class="dev-action-bar">
+          <button type="button" class="dev-act-btn primary" onclick="copyAllDevErrors()">📋 Copy All</button>
+          <button type="button" class="dev-act-btn" onclick="logDevError('DIAG','Manual diagnostic test entry','Session OK • '+new Date().toISOString(),'info'); renderDevErrorList();">🧪 Test Log</button>
+          <button type="button" class="dev-act-btn danger" onclick="clearDevErrors()">🗑️ Clear</button>
+        </div>
+        <div id="devErrList" class="err-list"></div>
+      </div>
+
+      <!-- TAB 2: ISOLATED LIVE TEST (NO IMPACT ON STAFF / PORTERS) -->
+      <div id="devPaneTest" class="hidden">
+        <div class="dev-sec-card">
+          <div class="dev-sec-hdr">
+            <span class="dev-sec-title">🧪 Isolated Telegram Live Testing</span>
+            <span id="devTestStatePill" class="pill pill-slate">OFF</span>
+          </div>
+          <p class="dev-sec-sub">When ON, calls &amp; missed stamps use a separate sandbox store so LLS staff screens, real pending badges, and Log History are untouched. Telegram messages auto-delete after every completed command.</p>
+          <button type="button" id="devTestToggleBtn" class="dev-primary-btn purple" onclick="toggleDevTestMode()">Turn Live Test ON</button>
+        </div>
+
+        <div class="dev-sec-card">
+          <div class="dev-sec-hdr">
+            <span class="dev-sec-title">📨 Telegram Delivery Target</span>
+          </div>
+          <div class="dev-seg-row">
+            <button type="button" id="devTargetDmBtn" class="dev-seg-btn active" onclick="setDevTestTarget('DM')">👤 Private Dev DM</button>
+            <button type="button" id="devTargetSilentBtn" class="dev-seg-btn" onclick="setDevTestTarget('SILENT_GROUP')">🔕 Silent Group</button>
+          </div>
+          <div class="dev-sec-hdr" style="margin-top:6px;">
+            <span class="dev-sec-title">🧹 Auto-Delete Delay After Command</span>
+          </div>
+          <div class="dev-seg-row three">
+            <button type="button" id="devDel0Btn" class="dev-seg-btn" onclick="setDevAutoDeleteSec(0)">0s (Instant)</button>
+            <button type="button" id="devDel3Btn" class="dev-seg-btn active" onclick="setDevAutoDeleteSec(3)">3s</button>
+            <button type="button" id="devDel5Btn" class="dev-seg-btn" onclick="setDevAutoDeleteSec(5)">5s</button>
+          </div>
+          <p id="devTestHint" class="dev-sec-sub" style="margin-bottom:8px;">Private Dev DM sends directly to your bot chat (tap /start once in DM with Porter Bot HQE II).</p>
+          <button type="button" class="dev-danger-btn" onclick="purgeDevTelegramTests()">🧹 Purge All Sandbox Test Messages</button>
+        </div>
+      </div>
+
+      <!-- TAB 3: SECURITY (BIOMETRICS & PASSCODE) -->
+      <div id="devPaneSec" class="hidden">
+        <div class="dev-sec-card">
+          <div class="dev-sec-hdr">
+            <span class="dev-sec-title">👆 Biometric Unlock (WebAuthn)</span>
+            <span id="bioStatusPill" class="pill pill-slate">Not Enrolled</span>
+          </div>
+          <p class="dev-sec-sub">Enroll this device's Face ID, Touch ID, or Fingerprint for 1-tap Developer Mode unlock.</p>
+          <button type="button" id="bioEnrollBtn" class="dev-primary-btn purple" onclick="enrollDevBiometrics()">Enroll Device Biometrics</button>
+        </div>
+
+        <div class="dev-sec-card">
+          <div class="dev-sec-hdr">
+            <span class="dev-sec-title">🔑 Change 4-Digit Passcode</span>
+            <span class="pill pill-navy">Default: 2027</span>
+          </div>
+          <input id="curPinInp" type="password" inputmode="numeric" maxlength="4" class="dev-inp" placeholder="Current 4-digit passcode">
+          <input id="newPinInp" type="password" inputmode="numeric" maxlength="4" class="dev-inp" placeholder="New 4-digit passcode">
+          <input id="cfmPinInp" type="password" inputmode="numeric" maxlength="4" class="dev-inp" placeholder="Confirm new passcode">
+          <button type="button" class="dev-primary-btn" onclick="saveNewDevPasscode()">Save New Passcode</button>
+        </div>
+
+        <button type="button" class="dev-danger-btn" onclick="lockDevMode(false)">🔒 Lock Developer Mode Now</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Smart Auto-Popup: Install / Add to Home Screen -->
   <div id="installModal" class="install-sheet-bg hidden" onclick="if(event.target.id==='installModal') dismissInstallPopup()">
     <div class="install-sheet">
@@ -1807,6 +2431,7 @@
     // LIVE BACKEND ENDPOINT (SHEET 1 WEB APP /exec URL)
     // =========================================================================
     const PAGER_API_URL = "https://script.google.com/macros/s/AKfycbwZ_w4drX8EgZpiXtg0rgQMYS3KJtZ8vAZQERstzphL6IAIGxFkGkT-w6eCrAq6ZBhbKQ/exec";
+    const DEV_SYNC_KEY  = "HQE2_ROSTER_SYNC_2027";
 
     const LLS_PORTERS = ["SARA", "FREDO", "ELVEN", "AMIZUL"];
     const KEY_LANG           = "lls_porter_pager_lang_v1";
@@ -1814,7 +2439,12 @@
     const KEY_CALLER         = "lls_porter_pager_caller_v1";
     const KEY_INSTALLED      = "lls_porter_pager_installed_v1";
     const KEY_INSTALL_SNOOZE = "lls_porter_pager_install_snooze_v1";
+    const KEY_DEV_PIN_HASH   = "lls_porter_pager_dev_pin_hash_v1";
+    const KEY_DEV_BIO_ID     = "lls_porter_pager_dev_bio_id_v1";
+    const KEY_DEV_ERRORS     = "lls_porter_pager_dev_errors_v1";
+    const KEY_DEV_TEST_CFG   = "lls_porter_pager_dev_test_cfg_v1";
     const INSTALL_SNOOZE_MS  = 12 * 60 * 60 * 1000;
+    const DEFAULT_DEV_PIN    = "2027";
 
     let deferredInstallPrompt = null;
     let installCheckTimer = null;
@@ -1892,36 +2522,23 @@
       ctx.stroke();
       ctx.globalAlpha = 1;
 
-      ctx.fillStyle = "#CBD5E1";
-      rr(16, 68, 56, 16, 6);
-      ctx.fill();
-      ctx.fillStyle = "#E2E8F0";
-      rr(16, 54, 56, 16, 6);
-      ctx.fill();
-      ctx.fillStyle = "#FFFFFF";
-      rr(16, 40, 56, 16, 6);
-      ctx.fill();
+      ctx.fillStyle = "#CBD5E1"; rr(16, 68, 56, 16, 6); ctx.fill();
+      ctx.fillStyle = "#E2E8F0"; rr(16, 54, 56, 16, 6); ctx.fill();
+      ctx.fillStyle = "#FFFFFF"; rr(16, 40, 56, 16, 6); ctx.fill();
 
       ctx.strokeStyle = "#94A3B8";
       ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(24, 48);
-      ctx.lineTo(64, 48);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(24, 48); ctx.lineTo(64, 48); ctx.stroke();
 
       ctx.fillStyle = "#1E293B";
       ctx.strokeStyle = "#94A3B8";
       ctx.lineWidth = 3;
-      rr(48, 48, 56, 46, 12);
-      ctx.fill();
-      ctx.stroke();
+      rr(48, 48, 56, 46, 12); ctx.fill(); ctx.stroke();
 
       const scrGrad = ctx.createLinearGradient(0, 56, 0, 74);
       scrGrad.addColorStop(0, "#34D399");
       scrGrad.addColorStop(1, "#059669");
-      ctx.fillStyle = scrGrad;
-      rr(56, 56, 40, 18, 4.5);
-      ctx.fill();
+      ctx.fillStyle = scrGrad; rr(56, 56, 40, 18, 4.5); ctx.fill();
 
       ctx.fillStyle = "#94A3B8";
       ctx.beginPath();
@@ -1929,9 +2546,7 @@
       ctx.arc(76, 83, 3.5, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = "#38BDF8";
-      rr(85, 79.5, 11, 7, 3.5);
-      ctx.fill();
+      ctx.fillStyle = "#38BDF8"; rr(85, 79.5, 11, 7, 3.5); ctx.fill();
       ctx.restore();
 
       return canvas.toDataURL("image/png");
@@ -1948,7 +2563,8 @@
         histBtn: "🕒 History",
         guideBtn: "📖 Guide",
         langBtn: "🌐 BM",
-        weekPrefix: "📅 Weekly Schedule",
+        weekPrefix: "📅",
+        weekTodayBtn: "↩ Today",
         legPorter: "Porter",
         legCont: "Contingency",
         todayTag: "Today",
@@ -1983,8 +2599,12 @@
         phOtherNoteStandby: "Specify reason for standby porter...",
         callBtnNamed: (ppkName, sess) => `🔔 Call ${ppkName} (${sess})`,
         callBtnStandby: sess => sess ? `🔔 Call Standby Porter (${sess})` : "🔔 Call On-Duty Porter",
+        callBtnDevPrefix: "🧪 [TEST] ",
         callBtnUpcoming: "🔒 Upcoming Date",
+        callBtnPast: "🔒 Previous Date",
         upcomingHint: dmy => `Upcoming schedule (${dmy}) — calling unlocks on that day.`,
+        pastHint: dmy => `Previous date (${dmy}) — calling is locked. Use Report Missed Stamp below if a CLI stamp was missed.`,
+        pastMissedBtn: dmy => `⚠️ Report Missed Stamp for ${dmy}`,
         sendingBtn: "Sending Call...",
         sendingReportBtn: "Sending Report...",
         gateNeedSession: "Step 1: Select AM or PM Standby above, then tap Other: (please specify).",
@@ -2087,7 +2707,7 @@
           <div class="guide-block">
             <h4>1. How to Call a Linen Porter</h4>
             <ol>
-              <li>Check today's <b>AM</b> or <b>PM</b> Linen Porter at the top.</li>
+              <li>Check today's <b>AM</b> or <b>PM</b> Linen Porter at the top. Swipe the weekly schedule left or right to preview previous or upcoming weeks.</li>
               <li>Tap your name (<b>SARA / FREDO / ELVEN / AMIZUL</b>), choose a Quick Message, and tap <b>Call</b>.</li>
               <li>Wait for the <b>Pop &amp; Ring</b> confirmation when the porter is on the way.</li>
             </ol>
@@ -2125,7 +2745,8 @@
         histBtn: "🕒 Sejarah",
         guideBtn: "📖 Panduan",
         langBtn: "🌐 EN",
-        weekPrefix: "📅 Jadual Mingguan",
+        weekPrefix: "📅",
+        weekTodayBtn: "↩ Hari Ini",
         legPorter: "Porter",
         legCont: "Kontingensi",
         todayTag: "Hari Ini",
@@ -2160,8 +2781,12 @@
         phOtherNoteStandby: "Nyatakan sebab perlukan porter standby...",
         callBtnNamed: (ppkName, sess) => `🔔 Panggil ${ppkName} (${sess})`,
         callBtnStandby: sess => sess ? `🔔 Panggil Porter Standby (${sess})` : "🔔 Panggil Porter Bertugas",
+        callBtnDevPrefix: "🧪 [UJIAN] ",
         callBtnUpcoming: "🔒 Tarikh Akan Datang",
+        callBtnPast: "🔒 Tarikh Lepas",
         upcomingHint: dmy => `Jadual akan datang (${dmy}) — panggilan hanya dibuka pada hari tersebut.`,
+        pastHint: dmy => `Tarikh lepas (${dmy}) — panggilan dikunci. Guna Lapor Cop Tertinggal di bawah jika cop CLI tertinggal.`,
+        pastMissedBtn: dmy => `⚠️ Lapor Cop Tertinggal bagi ${dmy}`,
         sendingBtn: "Menghantar Panggilan...",
         sendingReportBtn: "Menghantar Laporan...",
         gateNeedSession: "Langkah 1: Pilih AM atau PM Standby di atas, kemudian tekan Lain-lain: (sila nyatakan).",
@@ -2264,7 +2889,7 @@
           <div class="guide-block">
             <h4>1. Cara Memanggil Porter Linen</h4>
             <ol>
-              <li>Semak Porter Linen <b>AM</b> atau <b>PM</b> hari ini di bahagian atas.</li>
+              <li>Semak Porter Linen <b>AM</b> atau <b>PM</b> hari ini di bahagian atas. Leret jadual mingguan kiri atau kanan untuk menyemak minggu lepas atau akan datang.</li>
               <li>Tekan nama anda (<b>SARA / FREDO / ELVEN / AMIZUL</b>), pilih Mesej Pantas, dan tekan <b>Panggil</b>.</li>
               <li>Tunggu notifikasi <b>Pop &amp; Ring</b> apabila porter dalam perjalanan.</li>
             </ol>
@@ -2313,9 +2938,14 @@
     } catch (e) {}
 
     let todayIsoGlobal = "";
-    let weekDays = [];
-    let weekRangeText = "";
-    let selectedDayIdx = 0;
+    // Multi-week carousel state: [prevWeek, currentWeek, nextWeek]
+    let weekSlides = [];          // Array of { weekRangeLabel, days: [...], isCurrentWeek: bool }
+    let visibleWeekIdx = 1;       // Currently snapped week slide index
+    let selectedWeekIdx = 1;      // Week index owning the selected day
+    let selectedDayIdx = 0;       // Day index (0..6) within selectedWeekIdx
+    let carouselScrollTimer = null;
+    let suppressCarouselScroll = false;
+
     let selectedSession = "";
     let otherCallerActive = false;
     let selectedQuickMsg = "READY";
@@ -2336,12 +2966,40 @@
     let histDateIso = "";
     let histReportMode = false;
     let histSelectedSess = "";
-    let histPhotos = []; // Array of compressed JPEG data URLs
+    let histPhotos = [];
     let histDayPayload = null;
     let histCacheByIso = {};
     let histLoading = false;
     let histReqSeq = 0;
     let histFetchDebounceTimer = null;
+
+    // Developer Mode state (persists across screens while app is open; auto-locks on app exit/hide)
+    let devUnlocked = false;
+    let devTab = "ERR"; // "ERR" | "TEST" | "SEC"
+    let devPinBuf = "";
+    let devTapCount = 0;
+    let devTapTimer = null;
+    let devErrors = [];
+    let devSelectedLogIds = {};
+    let devTestCfg = { enabled: false, target: "DM", autoDeleteSec: 3 };
+    try {
+      const rawErrs = localStorage.getItem(KEY_DEV_ERRORS);
+      if (rawErrs) {
+        const parsedE = JSON.parse(rawErrs);
+        if (Array.isArray(parsedE)) devErrors = parsedE.slice(0, 80);
+      }
+      const rawT = localStorage.getItem(KEY_DEV_TEST_CFG);
+      if (rawT) {
+        const parsedT = JSON.parse(rawT);
+        if (parsedT && typeof parsedT === "object") {
+          devTestCfg = {
+            enabled: Boolean(parsedT.enabled),
+            target: parsedT.target === "SILENT_GROUP" ? "SILENT_GROUP" : "DM",
+            autoDeleteSec: [0, 3, 5].includes(Number(parsedT.autoDeleteSec)) ? Number(parsedT.autoDeleteSec) : 3
+          };
+        }
+      }
+    } catch (e) {}
 
     let lbZoom = 1;
     let pollTimer = null;
@@ -2350,6 +3008,37 @@
     let toastTimer = null;
     let audioCtx = null;
     let ptrBusy = false;
+
+    // =========================================================================
+    // DEVELOPER ERROR LOGGER (GLOBAL RUNTIME & API CAPTURE)
+    // =========================================================================
+    function logDevError(source, message, detail, level) {
+      try {
+        const entry = {
+          id: "E" + Date.now().toString(36) + Math.floor(Math.random() * 90 + 10),
+          ts: nowTimeStr() + " • " + localTodayIso(),
+          source: String(source || "APP").toUpperCase(),
+          level: level || "error",
+          message: String(message || "Unknown error"),
+          detail: detail ? String(detail).slice(0, 600) : ""
+        };
+        devErrors.unshift(entry);
+        if (devErrors.length > 80) devErrors = devErrors.slice(0, 80);
+        try { localStorage.setItem(KEY_DEV_ERRORS, JSON.stringify(devErrors)); } catch (e) {}
+        if (devUnlocked && !document.getElementById("devConsoleModal").classList.contains("hidden") && devTab === "ERR") {
+          renderDevErrorList();
+        }
+        updateDevErrBadge();
+      } catch (e) {}
+    }
+
+    window.addEventListener("error", ev => {
+      logDevError("RUNTIME", ev.message || "Script error", `${ev.filename || ""}:${ev.lineno || 0}:${ev.colno || 0}`, "error");
+    });
+    window.addEventListener("unhandledrejection", ev => {
+      const r = ev && ev.reason;
+      logDevError("PROMISE", (r && r.message) ? r.message : String(r || "Unhandled rejection"), (r && r.stack) ? r.stack : "", "error");
+    });
 
     // =========================================================================
     // HELPERS & SOUND ENGINE
@@ -2363,6 +3052,7 @@
       return String(s ?? "")
         .replace(/&/g, "&amp;")
         .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
     }
@@ -2379,6 +3069,13 @@
       return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
     }
 
+    function addDaysIso(iso, deltaDays) {
+      const pts = String(iso || localTodayIso()).split("-").map(Number);
+      const dt = new Date(pts[0], pts[1] - 1, pts[2] + deltaDays, 12, 0, 0);
+      const pad = n => (n < 10 ? "0" : "") + n;
+      return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+    }
+
     function nowTimeStr() {
       const d = new Date();
       let h = d.getHours();
@@ -2386,6 +3083,10 @@
       const ap = h >= 12 ? "PM" : "AM";
       h = h % 12 || 12;
       return `${h}:${m} ${ap}`;
+    }
+
+    function isDevTestActive() {
+      return Boolean(devUnlocked && devTestCfg.enabled);
     }
 
     function setLed(state) {
@@ -2472,25 +3173,61 @@
     }
 
     // =========================================================================
-    // API TRANSPORT
+    // API TRANSPORT (AUTO-ROUTES SANDBOX FLAGS WHEN DEV LIVE TEST IS ON)
     // =========================================================================
     async function callPagerApi(action, extra) {
-      const res = await fetch(PAGER_API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(Object.assign({ source: "LLS_PAGER", action }, extra || {}))
-      });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return await res.json();
+      const payload = Object.assign({ source: "LLS_PAGER", action }, extra || {});
+      if (isDevTestActive() && payload.devTest === undefined) {
+        payload.devTest = true;
+        payload.devKey = DEV_SYNC_KEY;
+        payload.devTarget = devTestCfg.target;
+        payload.devAutoDeleteSec = devTestCfg.autoDeleteSec;
+      }
+      try {
+        const res = await fetch(PAGER_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          const errMsg = `HTTP ${res.status} on ${action}`;
+          logDevError("API", errMsg, `action=${action}`, "error");
+          throw new Error(errMsg);
+        }
+        const json = await res.json();
+        if (json && json.ok === false && json.error) {
+          logDevError("API", `${action}: ${json.error}`, JSON.stringify(payload).slice(0, 300), "warn");
+        }
+        return json;
+      } catch (err) {
+        if (!String(err.message || "").startsWith("HTTP ")) {
+          logDevError("NETWORK", `${action}: ${err.message || err}`, "", "error");
+        }
+        throw err;
+      }
     }
-
+    
+    // =========================================================================
+    // MULTI-WEEK ROSTER LOADING & SWIPEABLE WEEK-SNAPPING CAROUSEL
+    // =========================================================================
     function syncSharedCounts(res) {
       if (!res) return;
       if (res.todayIso) todayIsoGlobal = res.todayIso;
       if (Array.isArray(res.pendingPings)) pendingPings = res.pendingPings;
       if (res.missedDates && typeof res.missedDates === "object") openMissedDates = res.missedDates;
       updateHistoryBadge();
-      renderWeekStrip();
+      renderWeekCarousel();
+    }
+
+    function getSelectedDayInfo() {
+      const slide = weekSlides[selectedWeekIdx];
+      if (!slide || !Array.isArray(slide.days)) return null;
+      return slide.days[selectedDayIdx] || null;
+    }
+
+    function findCurrentWeekSlideIdx() {
+      const idx = weekSlides.findIndex(w => w && w.isCurrentWeek);
+      return idx !== -1 ? idx : (weekSlides.length > 1 ? 1 : 0);
     }
 
     async function loadWeekRoster(keepCurrentDaySelection, forceRefresh) {
@@ -2498,32 +3235,80 @@
       try {
         const res = await callPagerApi("getWeekDuties", {
           pingId: activePing ? activePing.pingId : "",
-          forceRefresh: Boolean(forceRefresh)
+          forceRefresh: Boolean(forceRefresh),
+          includeAdjacent: true
         });
         if (!res || !res.ok) throw new Error((res && res.error) || "Could not read Roster sheet.");
 
         showError("");
-        weekDays = Array.isArray(res.days) ? res.days : [];
-        weekRangeText = res.weekRangeLabel || res.tabName || "";
+        const prevSelectedIso = (keepCurrentDaySelection && getSelectedDayInfo()) ? getSelectedDayInfo().iso : "";
+        const refToday = res.todayIso || todayIsoGlobal || localTodayIso();
+        todayIsoGlobal = refToday;
         if (res.rosterRev) lastKnownRosterRev = String(res.rosterRev);
-        syncSharedCounts(res);
 
-        if (!keepCurrentDaySelection || selectedDayIdx >= weekDays.length) {
-          const todayIdx = weekDays.findIndex(d => d.isToday);
-          selectedDayIdx = todayIdx !== -1 ? todayIdx : 0;
-          autoPickDefaultSessionForDay(selectedDayIdx);
+        // Build 3-week carousel: [Previous Week, Current Week, Upcoming Week]
+        if (Array.isArray(res.weeks) && res.weeks.length >= 3) {
+          weekSlides = res.weeks.map(w => ({
+            weekRangeLabel: w.weekRangeLabel || w.tabName || "",
+            days: Array.isArray(w.days) ? w.days : [],
+            isCurrentWeek: Array.isArray(w.days) && w.days.some(d => d.isToday || d.iso === refToday)
+          }));
         } else {
-          // If live roster edit assigned or reverted a porter (e.g. Contingency leave <-> Porter #),
-          // keep selectedSession aligned cleanly with the updated roster.
-          const curDay = weekDays[selectedDayIdx];
-          const refToday = todayIsoGlobal || localTodayIso();
-          const isUp = Boolean(curDay && (curDay.isUpcoming || (curDay.iso && curDay.iso > refToday)));
-          if (curDay && !isUp) {
+          // Fallback: fetch previous & next week in parallel if backend returned single week
+          const curSlide = {
+            weekRangeLabel: res.weekRangeLabel || res.tabName || "",
+            days: Array.isArray(res.days) ? res.days : [],
+            isCurrentWeek: true
+          };
+          const [prevRes, nextRes] = await Promise.all([
+            callPagerApi("getWeekDuties", { anchorIso: addDaysIso(refToday, -7), forceRefresh: Boolean(forceRefresh) }).catch(() => null),
+            callPagerApi("getWeekDuties", { anchorIso: addDaysIso(refToday, 7), forceRefresh: Boolean(forceRefresh) }).catch(() => null)
+          ]);
+          const slides = [];
+          if (prevRes && prevRes.ok && Array.isArray(prevRes.days) && prevRes.days.length) {
+            slides.push({ weekRangeLabel: prevRes.weekRangeLabel || prevRes.tabName || "", days: prevRes.days, isCurrentWeek: false });
+          }
+          slides.push(curSlide);
+          if (nextRes && nextRes.ok && Array.isArray(nextRes.days) && nextRes.days.length) {
+            slides.push({ weekRangeLabel: nextRes.weekRangeLabel || nextRes.tabName || "", days: nextRes.days, isCurrentWeek: false });
+          }
+          weekSlides = slides;
+        }
+
+        const curWIdx = findCurrentWeekSlideIdx();
+
+        if (!keepCurrentDaySelection || !prevSelectedIso) {
+          selectedWeekIdx = curWIdx;
+          visibleWeekIdx = curWIdx;
+          const curDays = (weekSlides[curWIdx] && weekSlides[curWIdx].days) || [];
+          const tIdx = curDays.findIndex(d => d.isToday || d.iso === refToday);
+          selectedDayIdx = tIdx !== -1 ? tIdx : 0;
+          autoPickDefaultSessionForCurrentSelection();
+        } else {
+          let foundW = -1, foundD = -1;
+          for (let w = 0; w < weekSlides.length; w++) {
+            const dIdx = (weekSlides[w].days || []).findIndex(d => d.iso === prevSelectedIso);
+            if (dIdx !== -1) { foundW = w; foundD = dIdx; break; }
+          }
+          if (foundW !== -1) {
+            selectedWeekIdx = foundW;
+            selectedDayIdx = foundD;
+          } else {
+            selectedWeekIdx = curWIdx;
+            const curDays = (weekSlides[curWIdx] && weekSlides[curWIdx].days) || [];
+            const tIdx = curDays.findIndex(d => d.isToday || d.iso === refToday);
+            selectedDayIdx = tIdx !== -1 ? tIdx : 0;
+          }
+          if (visibleWeekIdx >= weekSlides.length) visibleWeekIdx = selectedWeekIdx;
+
+          // Keep session aligned if live roster edit updated today's shift
+          const curDay = getSelectedDayInfo();
+          if (curDay && curDay.iso === refToday) {
             const hasContNow = Array.isArray(curDay.contingency) && curDay.contingency.length > 0;
             if (!curDay.am.isStandby || !curDay.pm.isStandby) {
               const selDuty = selectedSession === "PM" ? curDay.pm : (selectedSession === "AM" ? curDay.am : null);
               if (!selectedSession || (selDuty && selDuty.isStandby)) {
-                autoPickDefaultSessionForDay(selectedDayIdx);
+                autoPickDefaultSessionForCurrentSelection();
               }
             } else if (hasContNow && selectedSession) {
               selectedSession = "";
@@ -2531,13 +3316,16 @@
           }
         }
 
-        const todayDay = weekDays.find(d => d.isToday);
+        const curDaysList = (weekSlides[curWIdx] && weekSlides[curWIdx].days) || [];
+        const todayDay = curDaysList.find(d => d.isToday || d.iso === refToday);
         if (todayDay && todayDay.cov && todayDay.cov.updatedAtMs) {
           if (lastNotifiedCoverStamp > 0 && todayDay.cov.updatedAtMs > lastNotifiedCoverStamp) {
             triggerCoveragePop(todayDay.cov);
           }
           lastNotifiedCoverStamp = Math.max(lastNotifiedCoverStamp, Number(todayDay.cov.updatedAtMs));
         }
+
+        syncSharedCounts(res);
 
         if (res.activePing) {
           applyIncomingPingUpdate(res.activePing, true);
@@ -2547,8 +3335,8 @@
         }
 
         setLed("ok");
-        renderWeekRangeLabel();
-        renderWeekStrip();
+        renderWeekCarousel();
+        snapCarouselToWeek(visibleWeekIdx, false);
         renderDutiesAndForm();
         renderTracker();
         scheduleNextPoll();
@@ -2559,11 +3347,11 @@
       }
     }
 
-    function autoPickDefaultSessionForDay(idx) {
-      const info = weekDays[idx];
+    function autoPickDefaultSessionForCurrentSelection() {
+      const info = getSelectedDayInfo();
       if (!info) return;
       const refToday = todayIsoGlobal || localTodayIso();
-      if (info.isUpcoming || (info.iso && info.iso > refToday)) {
+      if (info.iso !== refToday) {
         selectedSession = "";
         return;
       }
@@ -2581,6 +3369,130 @@
       } else {
         selectedSession = "";
       }
+    }
+
+    function renderWeekHeader() {
+      const visSlide = weekSlides[visibleWeekIdx];
+      const lbl = (visSlide && visSlide.weekRangeLabel) ? `${t("weekPrefix")} ${visSlide.weekRangeLabel}` : `${t("weekPrefix")} Weekly Schedule`;
+      document.getElementById("weekRangeLbl").textContent = lbl;
+
+      const prevBtn = document.getElementById("weekPrevBtn");
+      const nextBtn = document.getElementById("weekNextBtn");
+      if (prevBtn) prevBtn.disabled = visibleWeekIdx <= 0;
+      if (nextBtn) nextBtn.disabled = visibleWeekIdx >= weekSlides.length - 1;
+
+      const selInfo = getSelectedDayInfo();
+      const refToday = todayIsoGlobal || localTodayIso();
+      const curWIdx = findCurrentWeekSlideIdx();
+      const awayFromToday = (visibleWeekIdx !== curWIdx) || Boolean(selInfo && selInfo.iso !== refToday);
+      const todayBtn = document.getElementById("weekTodayBtn");
+      if (todayBtn) {
+        todayBtn.textContent = t("weekTodayBtn");
+        todayBtn.classList.toggle("hidden", !awayFromToday);
+      }
+
+      const dotsEl = document.getElementById("weekDots");
+      if (dotsEl) {
+        dotsEl.innerHTML = weekSlides.map((w, i) => `
+          <button type="button" class="week-dot ${i === visibleWeekIdx ? "active" : ""}" onclick="snapCarouselToWeek(${i}, true)" aria-label="Week ${i + 1}"></button>
+        `).join("");
+      }
+    }
+
+    function renderWeekCarousel() {
+      const car = document.getElementById("weekCarousel");
+      if (!car) return;
+      if (!weekSlides.length) {
+        car.innerHTML = "";
+        return;
+      }
+      const refToday = todayIsoGlobal || localTodayIso();
+      car.innerHTML = weekSlides.map((slide, wIdx) => `
+        <div class="week-slide">
+          <div class="week-grid">
+            ${(slide.days || []).map((d, dIdx) => {
+              const isSelected = (wIdx === selectedWeekIdx && dIdx === selectedDayIdx);
+              const isToday = Boolean(d.isToday || d.iso === refToday);
+              const isPast = Boolean(d.iso && d.iso < refToday);
+              const hasPorter = !d.am.isStandby || !d.pm.isStandby;
+              const barColor = d.hasCover ? "#3B82F6" : (hasPorter ? "#10B981" : "#F59E0B");
+              const dLbl = lang === "bm" ? d.dayBm : d.dayShort;
+              const rec = openMissedDates[d.iso];
+              const hasOpenMissed = Boolean(rec && (rec.status === "MISSED" || rec.status === "SCHEDULED"));
+              return `
+                <button type="button" class="day-pill ${isSelected ? "active" : ""} ${isToday ? "is-today" : ""} ${isPast ? "is-past" : ""}" onclick="selectWeekDay(${wIdx}, ${dIdx})">
+                  ${isToday ? `<span class="today-tag">${esc(t("todayTag"))}</span>` : ""}
+                  ${hasOpenMissed ? `<span class="d-missed-dot" title="Missed Stamp"></span>` : ""}
+                  <span class="d-name">${esc(dLbl)}</span>
+                  <span class="d-num">${esc(d.dateNum)}</span>
+                  <span class="d-ind"><span class="d-bar" style="background:${barColor};"></span></span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `).join("");
+
+      renderWeekHeader();
+    }
+
+    function applyWeekSnapped(newWIdx) {
+      if (newWIdx < 0 || newWIdx >= weekSlides.length) return;
+      visibleWeekIdx = newWIdx;
+      const curWIdx = findCurrentWeekSlideIdx();
+
+      // Auto-select Today ONLY when swiping/snapping into Current Week.
+      // Previous and Upcoming weeks do NOT auto-select any day.
+      if (newWIdx === curWIdx) {
+        const refToday = todayIsoGlobal || localTodayIso();
+        const curDays = (weekSlides[curWIdx] && weekSlides[curWIdx].days) || [];
+        const tIdx = curDays.findIndex(d => d.isToday || d.iso === refToday);
+        if (tIdx !== -1 && (selectedWeekIdx !== curWIdx || selectedDayIdx !== tIdx)) {
+          selectedWeekIdx = curWIdx;
+          selectedDayIdx = tIdx;
+          autoPickDefaultSessionForCurrentSelection();
+          renderWeekCarousel();
+          renderDutiesAndForm();
+          return;
+        }
+      }
+      renderWeekHeader();
+    }
+
+    function snapCarouselToWeek(wIdx, smooth) {
+      const car = document.getElementById("weekCarousel");
+      if (!car || wIdx < 0 || wIdx >= weekSlides.length) return;
+      suppressCarouselScroll = true;
+      car.scrollTo({ left: wIdx * car.clientWidth, behavior: smooth ? "smooth" : "auto" });
+      applyWeekSnapped(wIdx);
+      setTimeout(() => { suppressCarouselScroll = false; }, smooth ? 380 : 60);
+    }
+
+    function stepWeekSlide(delta) {
+      const target = Math.max(0, Math.min(weekSlides.length - 1, visibleWeekIdx + delta));
+      if (target !== visibleWeekIdx) snapCarouselToWeek(target, true);
+    }
+
+    function jumpToTodayWeek() {
+      const curWIdx = findCurrentWeekSlideIdx();
+      const refToday = todayIsoGlobal || localTodayIso();
+      const curDays = (weekSlides[curWIdx] && weekSlides[curWIdx].days) || [];
+      const tIdx = curDays.findIndex(d => d.isToday || d.iso === refToday);
+      selectedWeekIdx = curWIdx;
+      selectedDayIdx = tIdx !== -1 ? tIdx : 0;
+      autoPickDefaultSessionForCurrentSelection();
+      snapCarouselToWeek(curWIdx, true);
+      renderWeekCarousel();
+      renderDutiesAndForm();
+    }
+
+    function selectWeekDay(wIdx, dIdx) {
+      if (!weekSlides[wIdx] || !weekSlides[wIdx].days || !weekSlides[wIdx].days[dIdx]) return;
+      selectedWeekIdx = wIdx;
+      selectedDayIdx = dIdx;
+      autoPickDefaultSessionForCurrentSelection();
+      renderWeekCarousel();
+      renderDutiesAndForm();
     }
 
     function triggerCoveragePop(cov) {
@@ -2624,7 +3536,6 @@
             renderTracker();
           }
 
-          // Instant trigger detection: if Roster sheet was edited, auto-refresh open screens right away
           if (res.rosterRev) {
             const nextRev = String(res.rosterRev);
             if (!lastKnownRosterRev) {
@@ -2679,18 +3590,19 @@
 
       if (isChanged && !isInitialLoad) {
         const ppkResp = formatPpkName(nextPing.responder || nextPing.targetPorter);
+        const pfx = nextPing.devTest ? "🧪 " : "";
         if (nextPing.status === "OTW") {
-          showPopNotification(`🚶 ${ppkResp} is On The Way`, `Heading to LLS (${nextPing.respTime})`, "OTW");
+          showPopNotification(`${pfx}🚶 ${ppkResp} is On The Way`, `Heading to LLS (${nextPing.respTime})`, "OTW");
         } else if (nextPing.status === "FINISHING") {
-          showPopNotification(`⏳ ${ppkResp} is Finishing Task`, "Heading to LLS right after — or another porter can cover.", "OTW");
+          showPopNotification(`${pfx}⏳ ${ppkResp} is Finishing Task`, "Heading to LLS right after — or another porter can cover.", "OTW");
         } else if (nextPing.status === "COVER") {
-          showPopNotification(`🔄 ${ppkResp} is Covering`, `Took over at ${nextPing.respTime} — will update action shortly.`, "COVER");
+          showPopNotification(`${pfx}🔄 ${ppkResp} is Covering`, `Took over at ${nextPing.respTime} — will update action shortly.`, "COVER");
         } else if (nextPing.status === "SCHEDULED") {
-          showPopNotification(`📅 ${ppkResp} Scheduled for Stamp`, `Available: ${nextPing.scheduledSlot}`, "COVER");
+          showPopNotification(`${pfx}📅 ${ppkResp} Scheduled for Stamp`, `Available: ${nextPing.scheduledSlot}`, "COVER");
         } else if (nextPing.status === "ARRIVED") {
           const ttl = nextPing.kind === "MISSED_STAMP"
-            ? `✅ ${ppkResp} Completed Stamp`
-            : `✅ ${ppkResp} Arrived at LLS`;
+            ? `${pfx}✅ ${ppkResp} Completed Stamp`
+            : `${pfx}✅ ${ppkResp} Arrived at LLS`;
           showPopNotification(ttl, `Confirmed at ${nextPing.respTime}`, "ARRIVED");
         }
       }
@@ -2713,50 +3625,12 @@
     }
 
     // =========================================================================
-    // MAIN SCREEN RENDERERS (WEEK STRIP, DUTY CARDS, UPCOMING LOCK, GATE)
+    // DUTY CARDS, PAST & UPCOMING DATE LOCKS, CONTINGENCY GATE
     // =========================================================================
-    function renderWeekRangeLabel() {
-      document.getElementById("weekRangeLbl").textContent = weekRangeText
-        ? `${t("weekPrefix")} • ${weekRangeText}`
-        : t("weekPrefix");
-    }
-
-    function renderWeekStrip() {
-      const grid = document.getElementById("weekGrid");
-      if (!weekDays.length) {
-        grid.innerHTML = "";
-        return;
-      }
-      grid.innerHTML = weekDays.map((d, idx) => {
-        const hasPorter = !d.am.isStandby || !d.pm.isStandby;
-        const barColor = d.hasCover ? "#3B82F6" : (hasPorter ? "#10B981" : "#F59E0B");
-        const dLbl = lang === "bm" ? d.dayBm : d.dayShort;
-        const rec = openMissedDates[d.iso];
-        const hasOpenMissed = Boolean(rec && (rec.status === "MISSED" || rec.status === "SCHEDULED"));
-        return `
-          <button type="button" class="day-pill ${idx === selectedDayIdx ? "active" : ""} ${d.isToday ? "is-today" : ""}" onclick="selectDay(${idx})">
-            ${d.isToday ? `<span class="today-tag">${esc(t("todayTag"))}</span>` : ""}
-            ${hasOpenMissed ? `<span class="d-missed-dot" title="Missed Stamp"></span>` : ""}
-            <span class="d-name">${esc(dLbl)}</span>
-            <span class="d-num">${esc(d.dateNum)}</span>
-            <span class="d-ind"><span class="d-bar" style="background:${barColor};"></span></span>
-          </button>
-        `;
-      }).join("");
-    }
-
-    function selectDay(idx) {
-      if (idx < 0 || idx >= weekDays.length) return;
-      selectedDayIdx = idx;
-      autoPickDefaultSessionForDay(idx);
-      renderWeekStrip();
-      renderDutiesAndForm();
-    }
-
     function selectSession(sess) {
-      const info = weekDays[selectedDayIdx];
+      const info = getSelectedDayInfo();
       const refToday = todayIsoGlobal || localTodayIso();
-      if (!info || info.isUpcoming || (info.iso && info.iso > refToday)) return;
+      if (!info || info.iso !== refToday) return;
       const clickedDuty = (sess === "PM") ? info.pm : info.am;
       const hasCont = Array.isArray(info.contingency) && info.contingency.length > 0;
       if (hasCont && clickedDuty.isStandby && selectedSession === sess) {
@@ -2771,12 +3645,20 @@
       }
     }
 
+    function openPastDateMissedStamp() {
+      const info = getSelectedDayInfo();
+      if (!info || !info.iso) return;
+      openHistoryModal(info.iso, true, "DATE");
+    }
+
     function renderDutiesAndForm() {
-      const info = weekDays[selectedDayIdx];
+      const info = getSelectedDayInfo();
       if (!info) return;
 
       const refToday = todayIsoGlobal || localTodayIso();
-      const isUpcomingDay = Boolean(info.isUpcoming || (info.iso && info.iso > refToday));
+      const isUpcomingDay = Boolean(info.iso && info.iso > refToday);
+      const isPastDay = Boolean(info.iso && info.iso < refToday);
+      const isLockedDate = isUpcomingDay || isPastDay;
 
       const dLbl = lang === "bm" ? info.dayBm : info.dayShort;
       document.getElementById("dutyDateBadge").textContent = `${dLbl}, ${info.dmy}`;
@@ -2809,7 +3691,7 @@
       }
 
       const renderCard = (sess, duty) => {
-        const isSel = !isUpcomingDay && (selectedSession === sess);
+        const isSel = !isLockedDate && (selectedSession === sess);
         let badgeCls = "stby", badgeTxt = t("stbyBadge");
         if (duty.isCover) { badgeCls = "cov"; badgeTxt = t("coveringBadge"); }
         else if (!duty.isStandby) {
@@ -2821,11 +3703,11 @@
         const displayName = duty.isStandby ? t("standbyName") : formatPpkName(duty.name);
         const isContStandby = hasCont && duty.isStandby;
         const metaTxt = duty.isStandby
-          ? (isUpcomingDay ? "Standby Unit Porter" : (isContStandby && isSel ? t("standbySelectedMeta") : t("standbyMeta")))
+          ? (isLockedDate ? "Standby Unit Porter" : (isContStandby && isSel ? t("standbySelectedMeta") : t("standbyMeta")))
           : (duty.isCover ? "Unit Porter HQE II" : `Shift: ${duty.shift}`);
 
         return `
-          <button type="button" class="duty-card ${isUpcomingDay ? "preview-only" : ""} ${isSel ? "selected" : ""} ${duty.isStandby ? "is-standby" : ""} ${duty.isCover ? "is-cover" : ""}" onclick="selectSession('${sess}')">
+          <button type="button" class="duty-card ${isLockedDate ? "preview-only" : ""} ${isSel ? "selected" : ""} ${duty.isStandby ? "is-standby" : ""} ${duty.isCover ? "is-cover" : ""}" onclick="selectSession('${sess}')">
             <div class="duty-sess">
               <span>${esc(sess === "AM" ? t("amSession") : t("pmSession"))}</span>
               <span class="duty-badge ${badgeCls}">${esc(badgeTxt)}</span>
@@ -2902,33 +3784,40 @@
     }
 
     function updateCallButtonState() {
-      const info = weekDays[selectedDayIdx];
+      const info = getSelectedDayInfo();
       const callBtn = document.getElementById("callBtn");
       const gateHint = document.getElementById("gateHint");
+      const pastBtn = document.getElementById("pastMissedBtn");
       const targetPill = document.getElementById("activeTargetPill");
       const specifyWrap = document.getElementById("otherNoteWrap");
       const specifyLbl = document.getElementById("lblOtherNote");
       const specifyInp = document.getElementById("otherNoteInp");
 
+      callBtn.classList.toggle("is-dev-test", isDevTestActive());
+
       if (!info) {
         callBtn.disabled = true;
+        pastBtn.classList.add("hidden");
         return;
       }
+
+      const refToday = todayIsoGlobal || localTodayIso();
+      const isUpcomingDay = Boolean(info.iso && info.iso > refToday);
+      const isPastDay = Boolean(info.iso && info.iso < refToday);
 
       const hasCont = Array.isArray(info.contingency) && info.contingency.length > 0;
       const activeDuty = selectedSession === "PM" ? info.pm : (selectedSession === "AM" ? info.am : null);
       const isStandbyGate = hasCont && (!activeDuty || activeDuty.isStandby);
       const isContOtherOpen = isStandbyGate && Boolean(selectedSession) && (selectedQuickMsg === "OTHER");
 
-      const showSpecify = isStandbyGate ? isContOtherOpen : (selectedQuickMsg === "OTHER");
+      const showSpecify = !isUpcomingDay && !isPastDay && (isStandbyGate ? isContOtherOpen : (selectedQuickMsg === "OTHER"));
       specifyWrap.classList.toggle("hidden", !showSpecify);
       specifyWrap.classList.toggle("standby-mode", isContOtherOpen);
       specifyLbl.textContent = isContOtherOpen ? t("lblOtherNoteStandby") : t("lblOtherNote");
       specifyInp.placeholder = isContOtherOpen ? t("phOtherNoteStandby") : t("phOtherNote");
 
-      // Upcoming Date Lock — greyed out until the day arrives
-      const refToday = todayIsoGlobal || localTodayIso();
-      if (info.isUpcoming || (info.iso && info.iso > refToday)) {
+      // Upcoming Date Lock
+      if (isUpcomingDay) {
         targetPill.className = "pill pill-navy";
         targetPill.textContent = info.dmy;
         if (!sendingPing) callBtn.textContent = t("callBtnUpcoming");
@@ -2936,12 +3825,29 @@
         gateHint.className = "gate-hint upcoming";
         gateHint.textContent = t("upcomingHint", info.dmy);
         gateHint.classList.remove("hidden");
+        pastBtn.classList.add("hidden");
         return;
       }
 
+      // Previous Date Lock (mirrors Upcoming lock + adds direct Missed Stamp shortcut)
+      if (isPastDay) {
+        targetPill.className = "pill pill-slate";
+        targetPill.textContent = info.dmy;
+        if (!sendingPing) callBtn.textContent = t("callBtnPast");
+        callBtn.disabled = true;
+        gateHint.className = "gate-hint locked";
+        gateHint.textContent = t("pastHint", info.dmy);
+        gateHint.classList.remove("hidden");
+        pastBtn.textContent = t("pastMissedBtn", info.dmy);
+        pastBtn.classList.remove("hidden");
+        return;
+      }
+
+      pastBtn.classList.add("hidden");
       gateHint.className = "gate-hint";
       const callerVal = getActiveCallerName();
       const otherVal = String(specifyInp.value || "").trim();
+      const testPfx = isDevTestActive() ? t("callBtnDevPrefix") : "";
 
       let disabled = sendingPing;
       let hintMsg = "";
@@ -2949,7 +3855,7 @@
       if (isStandbyGate) {
         targetPill.className = "pill pill-amber";
         targetPill.textContent = selectedSession ? `${selectedSession} Standby` : "Standby";
-        if (!sendingPing) callBtn.textContent = t("callBtnStandby", selectedSession);
+        if (!sendingPing) callBtn.textContent = testPfx + t("callBtnStandby", selectedSession);
 
         if (!selectedSession) {
           disabled = true;
@@ -2964,14 +3870,14 @@
       } else {
         const effSess = selectedSession || (!info.am.isStandby ? "AM" : "PM");
         const effDuty = effSess === "PM" ? info.pm : info.am;
-        targetPill.className = effDuty.isCover ? "pill pill-blue" : "pill pill-green";
+        targetPill.className = isDevTestActive() ? "pill pill-purple" : (effDuty.isCover ? "pill pill-blue" : "pill pill-green");
         targetPill.textContent = effDuty.isStandby
           ? `${effSess} Standby`
           : `${effSess} • ${formatPpkName(effDuty.name)}`;
         if (!sendingPing) {
-          callBtn.textContent = effDuty.isStandby
+          callBtn.textContent = testPfx + (effDuty.isStandby
             ? t("callBtnStandby", effSess)
-            : t("callBtnNamed", formatPpkName(effDuty.name), effSess);
+            : t("callBtnNamed", formatPpkName(effDuty.name), effSess));
         }
       }
 
@@ -2995,9 +3901,9 @@
       if (sendingPing) return;
       getAudioContext();
 
-      const info = weekDays[selectedDayIdx];
+      const info = getSelectedDayInfo();
       const refToday = todayIsoGlobal || localTodayIso();
-      if (!info || info.isUpcoming || (info.iso && info.iso > refToday)) return;
+      if (!info || info.iso !== refToday) return;
 
       const sess = selectedSession || (!info.am.isStandby ? "AM" : "PM");
       if (!sess) return;
@@ -3039,6 +3945,8 @@
         applyIncomingPingUpdate(res.ping, true);
         if (res.merged) {
           showToast(t("mergedCallToast", res.ping.status, formatPpkName(res.ping.responder || res.ping.targetPorter)));
+        } else if (res.ping.devTest) {
+          showToast(`🧪 Sandbox test sent (${devTestCfg.target === "DM" ? "Private Dev DM" : "Silent Group"})`);
         }
         setLed("ok");
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3095,13 +4003,14 @@
       const el = document.getElementById("trackerCard");
       if (!activePing || activePing.status === "CANCELLED") {
         el.classList.add("hidden");
-        el.classList.remove("fading-out");
+        el.classList.remove("fading-out", "is-dev-test");
         el.innerHTML = "";
         return;
       }
 
       const p = activePing;
-      el.classList.remove("hidden", "waiting", "otw", "cover", "scheduled", "arrived", "fading-out");
+      el.classList.remove("hidden", "waiting", "otw", "cover", "scheduled", "arrived", "fading-out", "is-dev-test");
+      if (p.devTest) el.classList.add("is-dev-test");
 
       const targetDisp = (!p.targetPorter || p.targetPorter === "STANDBY")
         ? t("standbyName")
@@ -3147,8 +4056,8 @@
       el.classList.add(cls);
       el.innerHTML = `
         <div class="tracker-top">
-          <span class="tracker-status">${esc(titleTxt)}</span>
-          <span class="pill pill-navy">${esc(p.session)}</span>
+          <span class="tracker-status">${p.devTest ? "🧪 " : ""}${esc(titleTxt)}</span>
+          <span class="pill ${p.devTest ? "pill-purple" : "pill-navy"}">${p.devTest ? "TEST • " : ""}${esc(p.session)}</span>
         </div>
         <div class="tracker-sub">${esc(subTxt)}</div>
         ${showCancel ? `<button type="button" class="cancel-ping-btn" onclick="cancelActivePing()">${esc(t("cancelBtn"))}</button>` : ""}
@@ -3180,13 +4089,14 @@
       if (dateIso) {
         histDateIso = dateIso;
       } else if (!histDateIso || initialTab !== "PENDING") {
-        const selDay = weekDays[selectedDayIdx];
+        const selDay = getSelectedDayInfo();
         histDateIso = (selDay && selDay.iso) ? selDay.iso : (todayIsoGlobal || localTodayIso());
       }
       histActiveTab = (initialTab === "PENDING") ? "PENDING" : "DATE";
       histReportMode = Boolean(autoReport);
       histSelectedSess = "";
       logFilterKey = "ALL";
+      devSelectedLogIds = {};
       histPhotos = [];
       const noteEl = document.getElementById("histNoteInp");
       if (noteEl) noteEl.value = "";
@@ -3218,6 +4128,7 @@
       histReportMode = false;
       histSelectedSess = "";
       logFilterKey = "ALL";
+      devSelectedLogIds = {};
       renderHistoryShell();
       fetchHistoryDay(refIso, true);
     }
@@ -3238,6 +4149,7 @@
       histDateIso = val;
       histSelectedSess = "";
       logFilterKey = "ALL";
+      devSelectedLogIds = {};
       histPhotos = [];
       const noteEl = document.getElementById("histNoteInp");
       if (noteEl) noteEl.value = "";
@@ -3246,12 +4158,10 @@
 
     function stepHistoryDay(delta) {
       const baseIso = histDateIso || todayIsoGlobal || localTodayIso();
-      const parts = baseIso.split("-").map(Number);
-      const dt = new Date(parts[0], parts[1] - 1, parts[2] + delta, 12, 0, 0);
-      const pad = n => (n < 10 ? "0" : "") + n;
-      histDateIso = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+      histDateIso = addDaysIso(baseIso, delta);
       histSelectedSess = "";
       logFilterKey = "ALL";
+      devSelectedLogIds = {};
       histPhotos = [];
       const noteEl = document.getElementById("histNoteInp");
       if (noteEl) noteEl.value = "";
@@ -3300,7 +4210,6 @@
       updateHistoryBadge();
     }
 
-    // Unpacks a 7-day weekBundle response into histCacheByIso so swiping Mon–Sun is 0ms instant
     function cacheWeekBundleFromHistoryResponse(res) {
       if (!res || !res.ok) return;
       if (res.day && res.day.iso) {
@@ -3334,7 +4243,6 @@
       document.getElementById("histDateSub").textContent = t("histSwipeSub");
       document.getElementById("histDateNative").value = dateIso;
 
-      // Instant 0ms render when this date (or any day from its 7-day week) is already cached!
       if (!forceRefresh && histCacheByIso[dateIso]) {
         histDayPayload = histCacheByIso[dateIso];
         histLoading = false;
@@ -3372,12 +4280,8 @@
         }
       };
 
-      // Small 180ms debounce prevents rapid multi-day swiping from flooding Apps Script
-      if (forceRefresh) {
-        runNetworkFetch();
-      } else {
-        histFetchDebounceTimer = setTimeout(runNetworkFetch, 180);
-      }
+      if (forceRefresh) runNetworkFetch();
+      else histFetchDebounceTimer = setTimeout(runNetworkFetch, 180);
     }
 
     async function refreshPendingTabFromServer() {
@@ -3401,7 +4305,6 @@
       document.getElementById("histDateSub").textContent = t("histSwipeSub");
       document.getElementById("histDateNative").value = rec.iso;
 
-      // Remark Banner (MISSED STAMP / SCHEDULED / STAMPED)
       const bannerEl = document.getElementById("histRemarkBanner");
       const mRec = data.missedRecord || openMissedDates[rec.iso] || null;
       if (mRec) {
@@ -3434,7 +4337,6 @@
       repBtn.classList.toggle("active", histReportMode);
       repBtn.textContent = histReportMode ? t("histReportBtnOn") : t("histReportBtnOff");
 
-      // Contingency Team Box (Contact Personally)
       const contEl = document.getElementById("histContBox");
       if (rec.contingency && rec.contingency.length) {
         contEl.innerHTML = `
@@ -3458,7 +4360,6 @@
         contEl.innerHTML = "";
       }
 
-      // AM / PM Porter cards (tappable in Report Missed Stamp mode)
       const renderHistDutyCard = (sess, duty, att) => {
         const isSel = histReportMode && (histSelectedSess === sess);
         const onLeave = Boolean(!duty.isStandby && att && att.onLeave);
@@ -3497,7 +4398,6 @@
         renderHistDutyCard("AM", rec.am, data.amAttendance) +
         renderHistDutyCard("PM", rec.pm, data.pmAttendance);
 
-      // Report Form
       const formEl = document.getElementById("histReportForm");
       formEl.classList.toggle("hidden", !histReportMode);
       if (histReportMode) {
@@ -3506,7 +4406,9 @@
         document.getElementById("lblHistGal").textContent = t("histGal");
         document.getElementById("lblHistNote").textContent = t("histLblNote");
         document.getElementById("histNoteInp").placeholder = t("histPhNote");
-        document.getElementById("histSendBtn").textContent = t("histSendBtn");
+        const sendBtn = document.getElementById("histSendBtn");
+        sendBtn.classList.toggle("is-dev-test", isDevTestActive());
+        sendBtn.textContent = (isDevTestActive() ? t("callBtnDevPrefix") : "") + t("histSendBtn");
         renderHistThumbs();
         updateHistSendState();
       }
@@ -3540,7 +4442,74 @@
 
     function setLogFilter(key) {
       logFilterKey = key;
+      devSelectedLogIds = {};
       renderSelectedDayLog();
+    }
+
+    function getFilteredDayLogs() {
+      const rawDayLogs = (histDayPayload && Array.isArray(histDayPayload.logs)) ? histDayPayload.logs : [];
+      if (logFilterKey === "CALLS") return rawDayLogs.filter(e => e.kind !== "MISSED_STAMP");
+      if (logFilterKey === "MISSED") return rawDayLogs.filter(e => e.kind === "MISSED_STAMP" && e.status !== "CANCELLED");
+      if (logFilterKey === "DONE") return rawDayLogs.filter(e => e.status === "ARRIVED");
+      if (logFilterKey === "CANCELLED") return rawDayLogs.filter(e => e.status === "CANCELLED");
+      return rawDayLogs;
+    }
+
+    function toggleDevLogCheck(pingId) {
+      if (!devUnlocked || !pingId) return;
+      if (devSelectedLogIds[pingId]) delete devSelectedLogIds[pingId];
+      else devSelectedLogIds[pingId] = true;
+      renderSelectedDayLog();
+    }
+
+    function toggleDevSelectAllLogs() {
+      if (!devUnlocked) return;
+      const visible = getFilteredDayLogs();
+      const allChecked = visible.length > 0 && visible.every(e => devSelectedLogIds[e.pingId]);
+      devSelectedLogIds = {};
+      if (!allChecked) visible.forEach(e => { if (e.pingId) devSelectedLogIds[e.pingId] = true; });
+      renderSelectedDayLog();
+    }
+
+    async function devDeleteLogsFromHistory(pingIds, clearDay) {
+      if (!devUnlocked || !histDayPayload || !histDayPayload.day) return;
+      const dateIso = histDayPayload.day.iso;
+      const dmy = histDayPayload.day.dmy;
+      const confirmMsg = clearDay
+        ? `Delete ALL log entries for ${dmy}? This cannot be undone.`
+        : `Delete ${pingIds.length} selected log entr${pingIds.length === 1 ? "y" : "ies"} from ${dmy}?`;
+      if (!window.confirm(confirmMsg)) return;
+
+      setLed("syncing");
+      try {
+        let res = await callPagerApi("devDeleteLogs", {
+          devKey: DEV_SYNC_KEY,
+          dateIso,
+          pingIds: clearDay ? [] : pingIds,
+          clearDay: Boolean(clearDay),
+          devTest: false
+        });
+        if (res && !res.ok && String(res.error || "").includes("Unknown")) {
+          res = await callPagerApi("deleteLogEntries", {
+            devKey: DEV_SYNC_KEY,
+            dateIso,
+            pingIds: clearDay ? [] : pingIds,
+            clearDay: Boolean(clearDay),
+            devTest: false
+          });
+        }
+        if (!res || !res.ok) throw new Error((res && res.error) || "Delete failed.");
+
+        devSelectedLogIds = {};
+        delete histCacheByIso[dateIso];
+        syncSharedCounts(res);
+        await fetchHistoryDay(dateIso, true);
+        showToast(`🗑️ Deleted ${res.deletedCount ?? (clearDay ? "all" : pingIds.length)} log entry(s).`);
+      } catch (err) {
+        showToast("⚠️ " + (err.message || "Could not delete logs."));
+      } finally {
+        setLed("ok");
+      }
     }
 
     function buildLogItemHtml(entry) {
@@ -3590,18 +4559,27 @@
       const schedLine = (entry.status === "SCHEDULED" && entry.scheduledSlot)
         ? `<div style="margin-top:3px;font-size:10.8px;font-weight:800;color:#1E40AF;">📅 ${esc(entry.scheduledSlot)}</div>`
         : "";
+      const isChecked = Boolean(devUnlocked && devSelectedLogIds[entry.pingId]);
 
       return `
-        <div class="hist-log-item ${itemCls}">
-          <div class="hist-log-top">
-            <span class="hist-log-who">${esc(entry.session)} • ${esc(whoName)}</span>
-            <span class="pill ${pillCls}">${esc(statLbl)}</span>
-          </div>
-          <div class="hist-log-msg" style="${entry.status === "CANCELLED" ? "color:#64748B;text-decoration:line-through;" : ""}">${esc(displayMsg)}</div>
-          ${schedLine}
-          <div class="hist-log-meta">
-            <span>${esc(t("logFrom", entry.caller))}</span>
-            <span>${esc(timeTrail)}</span>
+        <div class="hist-log-item ${itemCls} ${isChecked ? "dev-selected" : ""}">
+          <div class="hist-log-row">
+            ${devUnlocked ? `<input type="checkbox" class="log-chk" ${isChecked ? "checked" : ""} onchange="toggleDevLogCheck('${esc(entry.pingId)}')" aria-label="Select log">` : ""}
+            <div class="hist-log-body">
+              <div class="hist-log-top">
+                <span class="hist-log-who">${esc(entry.session)} • ${esc(whoName)}</span>
+                <div class="hist-log-top-right">
+                  <span class="pill ${pillCls}">${esc(statLbl)}</span>
+                  ${devUnlocked ? `<button type="button" class="log-del-one" title="Delete this log" onclick="devDeleteLogsFromHistory(['${esc(entry.pingId)}'], false)">🗑️</button>` : ""}
+                </div>
+              </div>
+              <div class="hist-log-msg" style="${entry.status === "CANCELLED" ? "color:#64748B;text-decoration:line-through;" : ""}">${esc(displayMsg)}</div>
+              ${schedLine}
+              <div class="hist-log-meta">
+                <span>${esc(t("logFrom", entry.caller))}</span>
+                <span>${esc(timeTrail)}</span>
+              </div>
+            </div>
           </div>
         </div>
       `;
@@ -3612,6 +4590,7 @@
       if (!data || !data.day) return;
       const rec = data.day;
       const rawDayLogs = Array.isArray(data.logs) ? data.logs : [];
+      const filtered = getFilteredDayLogs();
       const dLbl = lang === "bm" ? rec.dayBm : rec.dayShort;
 
       document.getElementById("dayLogCardTitle").textContent = t("dayLogTitle", rawDayLogs.length);
@@ -3630,15 +4609,23 @@
         <button type="button" class="log-filter-chip ${logFilterKey === f.key ? "active" : ""}" onclick="setLogFilter('${f.key}')">${esc(f.label)}</button>
       `).join("");
 
-      let filtered = rawDayLogs;
-      if (logFilterKey === "CALLS") {
-        filtered = rawDayLogs.filter(e => e.kind !== "MISSED_STAMP");
-      } else if (logFilterKey === "MISSED") {
-        filtered = rawDayLogs.filter(e => e.kind === "MISSED_STAMP" && e.status !== "CANCELLED");
-      } else if (logFilterKey === "DONE") {
-        filtered = rawDayLogs.filter(e => e.status === "ARRIVED");
-      } else if (logFilterKey === "CANCELLED") {
-        filtered = rawDayLogs.filter(e => e.status === "CANCELLED");
+      // Developer Mode Inline Bulk Delete Controls (Outside Developer Console)
+      const devBar = document.getElementById("devLogBar");
+      if (devUnlocked && rawDayLogs.length > 0) {
+        const selIds = Object.keys(devSelectedLogIds).filter(id => filtered.some(e => e.pingId === id));
+        const allChecked = filtered.length > 0 && selIds.length === filtered.length;
+        devBar.innerHTML = `
+          <span style="font-size:10.5px;font-weight:800;color:#5B21B6;">🛠️ Dev Cleanup</span>
+          <div class="dev-log-bar-row">
+            <button type="button" class="dev-log-btn" onclick="toggleDevSelectAllLogs()">${allChecked ? "Unselect All" : "Select All"}</button>
+            <button type="button" class="dev-log-btn danger" ${selIds.length ? "" : "disabled"} onclick="devDeleteLogsFromHistory(${esc(JSON.stringify(selIds))}, false)">🗑️ Delete (${selIds.length})</button>
+            <button type="button" class="dev-log-btn danger" onclick="devDeleteLogsFromHistory([], true)">💣 Clear Day</button>
+          </div>
+        `;
+        devBar.classList.remove("hidden");
+      } else {
+        devBar.classList.add("hidden");
+        devBar.innerHTML = "";
       }
 
       const listEl = document.getElementById("dayLogList");
@@ -3785,10 +4772,7 @@
         try {
           const objUrl = URL.createObjectURL(file);
           const img = new Image();
-          img.onerror = () => {
-            URL.revokeObjectURL(objUrl);
-            fallbackReader();
-          };
+          img.onerror = () => { URL.revokeObjectURL(objUrl); fallbackReader(); };
           img.onload = () => {
             try {
               const maxDim = 1280;
@@ -3828,14 +4812,12 @@
           if (histPhotos.length >= 4) break;
           try {
             const compressedUrl = await compressCliPhoto(f);
-            if (compressedUrl) {
-              histPhotos.push(compressedUrl);
-              added++;
-            }
-          } catch (e) {}
+            if (compressedUrl) { histPhotos.push(compressedUrl); added++; }
+          } catch (e) {
+            logDevError("PHOTO", "Compression failed", e.message || String(e), "warn");
+          }
         }
       } finally {
-        // Clear input AFTER reading so Android/iOS Gallery file handles stay valid
         try { input.value = ""; } catch (e) {}
       }
       renderHistThumbs();
@@ -3878,9 +4860,7 @@
       document.getElementById("lbZoomPct").textContent = Math.round(lbZoom * 100) + "%";
     }
 
-    function stepLbZoom(delta) {
-      setLbZoom(lbZoom + delta);
-    }
+    function stepLbZoom(delta) { setLbZoom(lbZoom + delta); }
 
     function openMissedStampConfirm() {
       if (!histSelectedSess || histPhotos.length === 0 || !histDayPayload || !histDayPayload.day) return;
@@ -3891,13 +4871,14 @@
       const noteTxt = String(document.getElementById("histNoteInp").value || "").trim();
       const caller = getActiveCallerName() || "SARA";
 
-      document.getElementById("cmStampTitle").textContent = t("cmStampTitle");
+      document.getElementById("cmStampTitle").textContent = (isDevTestActive() ? "🧪 [TEST] " : "") + t("cmStampTitle");
       document.getElementById("cmStampEditBtn").textContent = t("cmEdit");
       const sendBtn = document.getElementById("cmStampSendBtn");
       sendBtn.disabled = false;
       sendBtn.textContent = t("cmSend");
 
       document.getElementById("cmStampBody").innerHTML = `
+        ${isDevTestActive() ? `<div style="color:#7C3AED;font-weight:800;margin-bottom:4px;">🧪 Sandbox Test (${devTestCfg.target === "DM" ? "Private Dev DM" : "Silent Group"})</div>` : ""}
         <div><b>Remark:</b> <span style="color:#DC2626;font-weight:800;">MISSED STAMP</span></div>
         <div><b>Form Date:</b> ${esc(rec.dmy)} (${esc(histSelectedSess)})</div>
         <div><b>Porter:</b> ${esc(targetDisp)}${!duty.isStandby && att && att.onLeave ? ` <span style="color:#B45309;">(${esc(att.code || "OFF")} • ${esc(t("histPersonalOnly"))})</span>` : ""}</div>
@@ -3952,6 +4933,8 @@
         applyIncomingPingUpdate(res.ping, true);
         if (res.merged) {
           showToast(t("mergedCallToast", res.ping.status, formatPpkName(res.ping.responder || res.ping.targetPorter)));
+        } else if (res.ping.devTest) {
+          showToast(`🧪 Sandbox Missed Stamp sent (${devTestCfg.target === "DM" ? "Private Dev DM" : "Silent Group"})`);
         }
         setLed("ok");
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3968,7 +4951,371 @@
     }
 
     // =========================================================================
-    // PULL-DOWN-TO-REFRESH & HISTORY SWIPE GESTURES
+    // DEVELOPER MODE (5-TAP UNLOCK, PASSCODE + WEBAUTHN BIOMETRICS, LIVE TEST)
+    // =========================================================================
+    async function sha256Hex(str) {
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return "fb_" + (h >>> 0).toString(16);
+    }
+
+    async function verifyDevPin(pin) {
+      const h = await sha256Hex("lls_dev_pin_" + pin);
+      let saved = "";
+      try { saved = localStorage.getItem(KEY_DEV_PIN_HASH) || ""; } catch (e) {}
+      if (!saved) {
+        const defH = await sha256Hex("lls_dev_pin_" + DEFAULT_DEV_PIN);
+        return h === defH;
+      }
+      return h === saved;
+    }
+
+    function handleTrademarkTap() {
+      if (devUnlocked) {
+        openDevConsole();
+        return;
+      }
+      devTapCount++;
+      clearTimeout(devTapTimer);
+      devTapTimer = setTimeout(() => { devTapCount = 0; }, 1600);
+      if (devTapCount >= 5) {
+        devTapCount = 0;
+        openDevLockModal();
+      }
+    }
+
+    function openDevLockModal() {
+      devPinBuf = "";
+      renderDevPinDots(false);
+      const msg = document.getElementById("devLockMsg");
+      msg.className = "dev-lock-msg";
+      msg.textContent = "Enter 4-digit passcode to unlock";
+      const hasBio = Boolean(localStorage.getItem(KEY_DEV_BIO_ID)) && Boolean(window.PublicKeyCredential);
+      const bioBtn = document.getElementById("devBioUnlockBtn");
+      bioBtn.disabled = !hasBio;
+      bioBtn.textContent = hasBio
+        ? "👆 Unlock with Face ID / Fingerprint"
+        : "👆 Biometrics (Enroll in Security tab after unlock)";
+      document.getElementById("devLockModal").classList.remove("hidden");
+    }
+
+    function renderDevPinDots(isErr) {
+      const dots = document.querySelectorAll("#pinDots .pin-dot");
+      dots.forEach((d, i) => {
+        d.classList.toggle("filled", i < devPinBuf.length);
+        d.classList.toggle("err", Boolean(isErr));
+      });
+    }
+
+    function devPinTap(digit) {
+      if (devPinBuf.length >= 4) return;
+      devPinBuf += String(digit);
+      renderDevPinDots(false);
+      if (devPinBuf.length === 4) {
+        const attempt = devPinBuf;
+        verifyDevPin(attempt).then(ok => {
+          if (ok) {
+            completeDevUnlock();
+          } else {
+            renderDevPinDots(true);
+            const msg = document.getElementById("devLockMsg");
+            msg.className = "dev-lock-msg err";
+            msg.textContent = "❌ Incorrect passcode";
+            setTimeout(() => {
+              devPinBuf = "";
+              renderDevPinDots(false);
+            }, 500);
+          }
+        });
+      }
+    }
+
+    function devPinBack() {
+      devPinBuf = devPinBuf.slice(0, -1);
+      renderDevPinDots(false);
+    }
+
+    function devPinClear() {
+      devPinBuf = "";
+      renderDevPinDots(false);
+    }
+
+    function b64UrlToUint8(b64) {
+      const pad = "=".repeat((4 - b64.length % 4) % 4);
+      const str = atob((b64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
+      const arr = new Uint8Array(str.length);
+      for (let i = 0; i < str.length; i++) arr[i] = str.charCodeAt(i);
+      return arr;
+    }
+
+    function uint8ToB64Url(buf) {
+      const arr = new Uint8Array(buf);
+      let s = "";
+      for (let i = 0; i < arr.length; i++) s += String.fromCharCode(arr[i]);
+      return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    async function enrollDevBiometrics() {
+      if (!window.PublicKeyCredential || !navigator.credentials) {
+        showToast("⚠️ Biometrics not supported on this browser.");
+        return;
+      }
+      try {
+        const challenge = new Uint8Array(32);
+        const userId = new Uint8Array(16);
+        crypto.getRandomValues(challenge);
+        crypto.getRandomValues(userId);
+        const cred = await navigator.credentials.create({
+          publicKey: {
+            challenge,
+            rp: { name: "LLS Porter HQE II Pager", id: location.hostname },
+            user: { id: userId, name: "dev@hqe2.local", displayName: "PPK George Chan" },
+            pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+            authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+            timeout: 45000
+          }
+        });
+        if (cred && cred.rawId) {
+          localStorage.setItem(KEY_DEV_BIO_ID, uint8ToB64Url(cred.rawId));
+          renderDevSecurityTab();
+          showToast("✅ Biometrics enrolled for this device!");
+        }
+      } catch (err) {
+        logDevError("BIOMETRICS", "Enrollment cancelled/failed", err.message || String(err), "warn");
+        showToast("⚠️ Biometric enrollment cancelled or unavailable.");
+      }
+    }
+
+    async function unlockDevWithBiometrics() {
+      const rawIdB64 = localStorage.getItem(KEY_DEV_BIO_ID);
+      if (!rawIdB64 || !window.PublicKeyCredential || !navigator.credentials) return;
+      try {
+        const challenge = new Uint8Array(32);
+        crypto.getRandomValues(challenge);
+        const assertion = await navigator.credentials.get({
+          publicKey: {
+            challenge,
+            rpId: location.hostname,
+            allowCredentials: [{ type: "public-key", id: b64UrlToUint8(rawIdB64) }],
+            userVerification: "required",
+            timeout: 45000
+          }
+        });
+        if (assertion) completeDevUnlock();
+      } catch (err) {
+        const msg = document.getElementById("devLockMsg");
+        msg.className = "dev-lock-msg err";
+        msg.textContent = "Biometric check cancelled — use passcode.";
+      }
+    }
+
+    function completeDevUnlock() {
+      devUnlocked = true;
+      devPinBuf = "";
+      closeModal("devLockModal");
+      syncDevModeUi();
+      openDevConsole();
+      showToast("🛠️ Developer Mode unlocked (auto-locks on app exit)");
+    }
+
+    function lockDevMode(silent) {
+      if (!devUnlocked) return;
+      devUnlocked = false;
+      devSelectedLogIds = {};
+      closeModal("devConsoleModal");
+      closeModal("devLockModal");
+      syncDevModeUi();
+      if (!document.getElementById("historyModal").classList.contains("hidden") && histActiveTab === "DATE") {
+        renderSelectedDayLog();
+      }
+      if (!silent) showToast("🔒 Developer Mode locked");
+    }
+
+    function syncDevModeUi() {
+      const bar = document.getElementById("devActiveBar");
+      const tm = document.getElementById("trademarkInner");
+      const testBtn = document.getElementById("devBarTestBtn");
+      if (bar) bar.classList.toggle("hidden", !devUnlocked);
+      if (tm) tm.classList.toggle("dev-on", devUnlocked);
+      if (testBtn) {
+        testBtn.classList.toggle("test-on", isDevTestActive());
+        testBtn.textContent = isDevTestActive() ? "🧪 Live Test: ON" : "🧪 Live Test: OFF";
+      }
+      updateCallButtonState();
+      if (!document.getElementById("historyModal").classList.contains("hidden") && histActiveTab === "DATE") {
+        renderHistoryDatePane();
+      }
+    }
+
+    function openDevConsole() {
+      if (!devUnlocked) { openDevLockModal(); return; }
+      document.getElementById("devConsoleModal").classList.remove("hidden");
+      switchDevTab(devTab);
+    }
+
+    function switchDevTab(tab) {
+      devTab = tab;
+      document.getElementById("devTabErr").classList.toggle("active", tab === "ERR");
+      document.getElementById("devTabTest").classList.toggle("active", tab === "TEST");
+      document.getElementById("devTabSec").classList.toggle("active", tab === "SEC");
+      document.getElementById("devPaneErr").classList.toggle("hidden", tab !== "ERR");
+      document.getElementById("devPaneTest").classList.toggle("hidden", tab !== "TEST");
+      document.getElementById("devPaneSec").classList.toggle("hidden", tab !== "SEC");
+
+      if (tab === "ERR") renderDevErrorList();
+      else if (tab === "TEST") renderDevTestTab();
+      else renderDevSecurityTab();
+    }
+
+    function updateDevErrBadge() {
+      const el = document.getElementById("devErrBadge");
+      if (!el) return;
+      el.textContent = String(devErrors.length);
+      el.classList.toggle("hidden", devErrors.length === 0);
+    }
+
+    function renderDevErrorList() {
+      updateDevErrBadge();
+      const wrap = document.getElementById("devErrList");
+      if (!devErrors.length) {
+        wrap.innerHTML = `<div class="wait-empty">✅ No errors recorded in this browser.</div>`;
+        return;
+      }
+      wrap.innerHTML = devErrors.map((e, idx) => `
+        <div class="err-item ${esc(e.level)}">
+          <div class="err-top">
+            <span class="err-src">${esc(e.source)}</span>
+            <span class="err-time">${esc(e.ts)}</span>
+          </div>
+          <div class="err-msg">${esc(e.message)}</div>
+          ${e.detail ? `<div class="err-detail">${esc(e.detail)}</div>` : ""}
+          <button type="button" class="err-copy-btn" onclick="copySingleDevError(${idx})">📋 Copy</button>
+        </div>
+      `).join("");
+    }
+
+    function copySingleDevError(idx) {
+      const e = devErrors[idx];
+      if (!e) return;
+      const txt = `[${e.ts}] ${e.source}: ${e.message}${e.detail ? "\n" + e.detail : ""}`;
+      navigator.clipboard.writeText(txt).then(() => showToast("📋 Error copied")).catch(() => showToast("Could not copy"));
+    }
+
+    function copyAllDevErrors() {
+      if (!devErrors.length) { showToast("No errors to copy"); return; }
+      const txt = devErrors.map(e => `[${e.ts}] ${e.source}: ${e.message}${e.detail ? "\n" + e.detail : ""}`).join("\n\n");
+      navigator.clipboard.writeText(txt).then(() => showToast(`📋 Copied ${devErrors.length} error(s)`)).catch(() => showToast("Could not copy"));
+    }
+
+    function clearDevErrors() {
+      devErrors = [];
+      try { localStorage.removeItem(KEY_DEV_ERRORS); } catch (e) {}
+      renderDevErrorList();
+      showToast("🗑️ Error log cleared");
+    }
+
+    function saveDevTestCfg() {
+      try { localStorage.setItem(KEY_DEV_TEST_CFG, JSON.stringify(devTestCfg)); } catch (e) {}
+      syncDevModeUi();
+      renderDevTestTab();
+    }
+
+    function toggleDevTestMode() {
+      if (!devUnlocked) return;
+      devTestCfg.enabled = !devTestCfg.enabled;
+      saveDevTestCfg();
+      showToast(devTestCfg.enabled
+        ? `🧪 Live Test ON (${devTestCfg.target === "DM" ? "Private Dev DM" : "Silent Group"})`
+        : "🧪 Live Test OFF — back to normal mode");
+    }
+
+    function setDevTestTarget(target) {
+      devTestCfg.target = (target === "SILENT_GROUP") ? "SILENT_GROUP" : "DM";
+      saveDevTestCfg();
+    }
+
+    function setDevAutoDeleteSec(sec) {
+      devTestCfg.autoDeleteSec = Number(sec) || 0;
+      saveDevTestCfg();
+    }
+
+    function renderDevTestTab() {
+      const pill = document.getElementById("devTestStatePill");
+      const btn = document.getElementById("devTestToggleBtn");
+      pill.className = devTestCfg.enabled ? "pill pill-purple" : "pill pill-slate";
+      pill.textContent = devTestCfg.enabled ? "ACTIVE" : "OFF";
+      btn.textContent = devTestCfg.enabled ? "Turn Live Test OFF" : "Turn Live Test ON";
+
+      document.getElementById("devTargetDmBtn").classList.toggle("active", devTestCfg.target === "DM");
+      document.getElementById("devTargetSilentBtn").classList.toggle("active", devTestCfg.target === "SILENT_GROUP");
+      document.getElementById("devDel0Btn").classList.toggle("active", devTestCfg.autoDeleteSec === 0);
+      document.getElementById("devDel3Btn").classList.toggle("active", devTestCfg.autoDeleteSec === 3);
+      document.getElementById("devDel5Btn").classList.toggle("active", devTestCfg.autoDeleteSec === 5);
+      document.getElementById("devTestHint").textContent = devTestCfg.target === "DM"
+        ? "Private Dev DM sends directly to your bot chat (tap /start once in DM with Porter Bot HQE II). Porters see nothing."
+        : "Silent Group sends to # Linen Weighing with sound muted, no @mentions, and auto-deletes after completion.";
+    }
+
+    async function purgeDevTelegramTests() {
+      if (!devUnlocked) return;
+      setLed("syncing");
+      try {
+        let res = await callPagerApi("devPurgeTests", { devKey: DEV_SYNC_KEY });
+        if (res && !res.ok && String(res.error || "").includes("Unknown")) {
+          res = await callPagerApi("purgeDevTests", { devKey: DEV_SYNC_KEY });
+        }
+        if (activePing && activePing.devTest) {
+          activePing = null;
+          lastNotifiedPingState = "";
+          renderTracker();
+        }
+        showToast("🧹 Sandbox Telegram test messages purged!");
+      } catch (err) {
+        showToast("⚠️ Could not purge test messages.");
+      } finally {
+        setLed("ok");
+      }
+    }
+
+    function renderDevSecurityTab() {
+      const enrolled = Boolean(localStorage.getItem(KEY_DEV_BIO_ID));
+      const pill = document.getElementById("bioStatusPill");
+      const btn = document.getElementById("bioEnrollBtn");
+      pill.className = enrolled ? "pill pill-green" : "pill pill-slate";
+      pill.textContent = enrolled ? "Enrolled" : "Not Enrolled";
+      btn.textContent = enrolled ? "Re-enroll Device Biometrics" : "Enroll Device Biometrics";
+    }
+
+    async function saveNewDevPasscode() {
+      const cur = String(document.getElementById("curPinInp").value || "").trim();
+      const nw  = String(document.getElementById("newPinInp").value || "").trim();
+      const cfm = String(document.getElementById("cfmPinInp").value || "").trim();
+      if (!/^\d{4}$/.test(nw) || nw !== cfm) {
+        showToast("⚠️ New passcode must be 4 matching digits.");
+        return;
+      }
+      const okCur = await verifyDevPin(cur);
+      if (!okCur) {
+        showToast("❌ Current passcode is incorrect.");
+        return;
+      }
+      const newHash = await sha256Hex("lls_dev_pin_" + nw);
+      localStorage.setItem(KEY_DEV_PIN_HASH, newHash);
+      document.getElementById("curPinInp").value = "";
+      document.getElementById("newPinInp").value = "";
+      document.getElementById("cfmPinInp").value = "";
+      showToast("✅ Passcode updated!");
+    }
+
+    // =========================================================================
+    // PULL-DOWN-TO-REFRESH, WEEK CAROUSEL SNAP & HISTORY SWIPE GESTURES
     // =========================================================================
     async function triggerPullToRefresh() {
       if (ptrBusy) return;
@@ -3999,10 +5346,8 @@
 
       const isAnyModalOpen = () => Boolean(document.querySelector(".modal-bg:not(.hidden), .install-sheet-bg:not(.hidden)"));
       const onStart = (y, target) => {
-        if (ptrBusy || window.scrollY > 0 || isAnyModalOpen() || (target && ["INPUT", "SELECT", "BUTTON", "TEXTAREA", "A"].includes(target.tagName))) return;
-        startY = y;
-        pulling = true;
-        dist = 0;
+        if (ptrBusy || window.scrollY > 0 || isAnyModalOpen() || (target && target.closest && target.closest(".week-carousel")) || (target && ["INPUT", "SELECT", "BUTTON", "TEXTAREA", "A"].includes(target.tagName))) return;
+        startY = y; pulling = true; dist = 0;
       };
       const onMove = y => {
         if (!pulling || startY === null) return;
@@ -4015,46 +5360,47 @@
       };
       const onEnd = () => {
         if (!pulling) return;
-        pulling = false;
-        startY = null;
+        pulling = false; startY = null;
         if (dist >= 46) triggerPullToRefresh();
-        else {
-          wrap.style.height = "0px";
-          pill.classList.remove("ready");
-          text.textContent = t("ptrPull");
-        }
+        else { wrap.style.height = "0px"; pill.classList.remove("ready"); text.textContent = t("ptrPull"); }
         dist = 0;
       };
 
-      window.addEventListener("touchstart", e => {
-        if (e.touches.length === 1) onStart(e.touches[0].clientY, e.target);
-      }, { passive: true });
-      window.addEventListener("touchmove", e => {
-        if (e.touches.length === 1) onMove(e.touches[0].clientY);
-      }, { passive: true });
+      window.addEventListener("touchstart", e => { if (e.touches.length === 1) onStart(e.touches[0].clientY, e.target); }, { passive: true });
+      window.addEventListener("touchmove", e => { if (e.touches.length === 1) onMove(e.touches[0].clientY); }, { passive: true });
       window.addEventListener("touchend", onEnd);
+
+      // Week Carousel scroll-snap listener + desktop mouse drag
+      const car = document.getElementById("weekCarousel");
+      if (car) {
+        car.addEventListener("scroll", () => {
+          if (suppressCarouselScroll || !car.clientWidth) return;
+          clearTimeout(carouselScrollTimer);
+          carouselScrollTimer = setTimeout(() => {
+            const idx = Math.round(car.scrollLeft / car.clientWidth);
+            if (idx !== visibleWeekIdx && idx >= 0 && idx < weekSlides.length) {
+              applyWeekSnapped(idx);
+            }
+          }, 110);
+        }, { passive: true });
+      }
 
       // Left / Right swipe between days inside Linen Weighing History
       const stage = document.getElementById("histSwipeStage");
       let hStartX = null, hStartY = null;
-      const startSwipe = (x, y, target) => {
-        if (target && target.closest && target.closest("input, textarea, select, label")) return;
-        hStartX = x; hStartY = y;
-      };
-      const endSwipe = (x, y) => {
-        if (hStartX === null) return;
-        const dx = x - hStartX;
-        const dy = y - hStartY;
+      stage.addEventListener("touchstart", e => {
+        if (e.touches.length !== 1) return;
+        if (e.target && e.target.closest && e.target.closest("input, textarea, select, label")) return;
+        hStartX = e.touches[0].clientX; hStartY = e.touches[0].clientY;
+      }, { passive: true });
+      stage.addEventListener("touchend", e => {
+        if (hStartX === null || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - hStartX;
+        const dy = e.changedTouches[0].clientY - hStartY;
         hStartX = null; hStartY = null;
         if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.35) {
           stepHistoryDay(dx < 0 ? 1 : -1);
         }
-      };
-      stage.addEventListener("touchstart", e => {
-        if (e.touches.length === 1) startSwipe(e.touches[0].clientX, e.touches[0].clientY, e.target);
-      }, { passive: true });
-      stage.addEventListener("touchend", e => {
-        if (e.changedTouches.length) endSwipe(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
       });
     })();
 
@@ -4088,8 +5434,7 @@
       document.getElementById("guideModalTitle").textContent = t("guideTitle");
 
       updateSoundUi();
-      renderWeekRangeLabel();
-      renderWeekStrip();
+      renderWeekCarousel();
       renderCallerChips();
       renderDutiesAndForm();
       renderTracker();
@@ -4147,11 +5492,8 @@
       deferredInstallPrompt = e;
       try { localStorage.removeItem(KEY_INSTALLED); } catch (err) {}
       const modal = document.getElementById("installModal");
-      if (modal && !modal.classList.contains("hidden")) {
-        renderInstallPopupContent();
-      } else {
-        scheduleInstallPopupCheck(350);
-      }
+      if (modal && !modal.classList.contains("hidden")) renderInstallPopupContent();
+      else scheduleInstallPopupCheck(350);
     });
 
     window.addEventListener("appinstalled", () => {
@@ -4271,13 +5613,16 @@
       toastTimer = setTimeout(() => el.classList.add("hidden"), 2500);
     }
 
+    // Auto-lock Developer Mode immediately upon exiting/backgrounding the app
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) {
-        loadWeekRoster(true);
-      } else {
+      if (document.hidden) {
         clearTimeout(pollTimer);
+        lockDevMode(true);
+      } else {
+        loadWeekRoster(true);
       }
     });
+    window.addEventListener("pagehide", () => lockDevMode(true));
 
     async function runPwaInstallDiagnostics() {
       const box = document.getElementById("pwaDiagBox");
@@ -4337,6 +5682,7 @@
       }
 
       applyLang();
+      updateDevErrBadge();
       loadWeekRoster(false);
       scheduleInstallPopupCheck(1250);
 
