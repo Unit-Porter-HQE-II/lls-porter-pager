@@ -2056,8 +2056,11 @@
         trackerFinSub: tm => `Saw your call (${tm}) — heading to LLS right after, or another porter can cover.`,
         trackerOtwTitle: name => `🚶 ${name} is On The Way`,
         trackerOtwSub: tm => `Confirmed at ${tm} — heading to LLS now.`,
-        trackerCovTitle: name => `🔄 ${name} is Covering & On The Way`,
-        trackerCovSub: tm => `Stepped in to cover at ${tm} — heading to LLS now.`,
+        trackerCovTitle: name => `🔄 ${name} is Covering`,
+        trackerCovSub: tm => `Took over at ${tm} — will update action shortly.`,
+        mergedCallToast: (st, name) => st === "OTW"
+          ? `🔗 Synced — ${name} is already On The Way!`
+          : (st === "COVER" ? `🔗 Synced — ${name} is covering this call!` : "🔗 Linked to active call — synced across pagers!"),
         trackerSchedTitle: (name, slot) => `📅 ${name} Scheduled for Stamp`,
         trackerSchedSub: (slot, tm) => `Available to stamp & sign: ${slot} (confirmed at ${tm}).`,
         trackerArrTitle: name => `✅ ${name} Arrived at LLS`,
@@ -2230,8 +2233,11 @@
         trackerFinSub: tm => `Melihat panggilan anda (${tm}) — akan ke LLS sebaik selesai, atau porter lain boleh ganti.`,
         trackerOtwTitle: name => `🚶 ${name} Dalam Perjalanan`,
         trackerOtwSub: tm => `Disahkan pada ${tm} — sedang menuju ke LLS.`,
-        trackerCovTitle: name => `🔄 ${name} Mengganti & Dalam Perjalanan`,
-        trackerCovSub: tm => `Mengambil alih pada ${tm} — sedang menuju ke LLS.`,
+        trackerCovTitle: name => `🔄 ${name} Mengganti`,
+        trackerCovSub: tm => `Mengambil alih pada ${tm} — akan maklumkan tindakan seterusnya.`,
+        mergedCallToast: (st, name) => st === "OTW"
+          ? `🔗 Diselaras — ${name} sudah Dalam Perjalanan!`
+          : (st === "COVER" ? `🔗 Diselaras — ${name} sedang mengganti panggilan ini!` : "🔗 Disambung ke panggilan aktif — selaras antara pager!"),
         trackerSchedTitle: (name, slot) => `📅 ${name} Dijadualkan untuk Cop`,
         trackerSchedSub: (slot, tm) => `Masa lapang untuk cop & tandatangan: ${slot} (disahkan ${tm}).`,
         trackerArrTitle: name => `✅ ${name} Tiba di LLS`,
@@ -2322,6 +2328,7 @@
     let lastNotifiedPingState = "";
     let lastNotifiedCoverStamp = 0;
     let lastKnownRosterRev = "";
+    let dismissedArrivedPingIds = {};
 
     // Linen Weighing History state
     let histActiveTab = "DATE"; // "DATE" | "PENDING"
@@ -2536,6 +2543,7 @@
           applyIncomingPingUpdate(res.activePing, true);
         } else if (activePing && activePing.status !== "ARRIVED") {
           activePing = null;
+          lastNotifiedPingState = "";
         }
 
         setLed("ok");
@@ -2609,6 +2617,11 @@
 
           if (res.ping) {
             applyIncomingPingUpdate(res.ping, false);
+          } else if (activePing && activePing.status !== "ARRIVED") {
+            clearTimeout(arrivalFadeTimer);
+            activePing = null;
+            lastNotifiedPingState = "";
+            renderTracker();
           }
 
           // Instant trigger detection: if Roster sheet was edited, auto-refresh open screens right away
@@ -2653,7 +2666,11 @@
 
     function applyIncomingPingUpdate(nextPing, isInitialLoad) {
       if (!nextPing) return;
-      const stateKey = `${nextPing.pingId}|${nextPing.status}|${nextPing.responder || ""}|${nextPing.scheduledSlot || ""}|${nextPing.respTime || ""}`;
+      if (nextPing.status === "ARRIVED" && dismissedArrivedPingIds[nextPing.pingId]) {
+        return;
+      }
+
+      const stateKey = `${nextPing.pingId}|${nextPing.status}|${nextPing.responder || ""}|${nextPing.scheduledSlot || ""}|${nextPing.respTime || ""}|${nextPing.caller || ""}`;
       const isChanged = (stateKey !== lastNotifiedPingState);
       activePing = nextPing;
       lastNotifiedPingState = stateKey;
@@ -2667,7 +2684,7 @@
         } else if (nextPing.status === "FINISHING") {
           showPopNotification(`⏳ ${ppkResp} is Finishing Task`, "Heading to LLS right after — or another porter can cover.", "OTW");
         } else if (nextPing.status === "COVER") {
-          showPopNotification(`🔄 ${ppkResp} is Covering & On The Way`, `Stepped in at ${nextPing.respTime}`, "COVER");
+          showPopNotification(`🔄 ${ppkResp} is Covering`, `Took over at ${nextPing.respTime} — will update action shortly.`, "COVER");
         } else if (nextPing.status === "SCHEDULED") {
           showPopNotification(`📅 ${ppkResp} Scheduled for Stamp`, `Available: ${nextPing.scheduledSlot}`, "COVER");
         } else if (nextPing.status === "ARRIVED") {
@@ -2679,12 +2696,14 @@
       }
 
       if (nextPing.status === "ARRIVED") {
+        const arrivedId = nextPing.pingId;
         clearTimeout(arrivalFadeTimer);
         arrivalFadeTimer = setTimeout(() => {
           const card = document.getElementById("trackerCard");
           if (card) card.classList.add("fading-out");
           setTimeout(() => {
-            if (activePing && activePing.status === "ARRIVED") {
+            dismissedArrivedPingIds[arrivedId] = true;
+            if (activePing && activePing.pingId === arrivedId && activePing.status === "ARRIVED") {
               activePing = null;
               renderTracker();
             }
@@ -3018,6 +3037,9 @@
         delete histCacheByIso[res.ping.dateIso];
         syncSharedCounts(res);
         applyIncomingPingUpdate(res.ping, true);
+        if (res.merged) {
+          showToast(t("mergedCallToast", res.ping.status, formatPpkName(res.ping.responder || res.ping.targetPorter)));
+        }
         setLed("ok");
         window.scrollTo({ top: 0, behavior: "smooth" });
         scheduleNextPoll();
@@ -3928,6 +3950,9 @@
         closeModal("historyModal");
         syncSharedCounts(res);
         applyIncomingPingUpdate(res.ping, true);
+        if (res.merged) {
+          showToast(t("mergedCallToast", res.ping.status, formatPpkName(res.ping.responder || res.ping.targetPorter)));
+        }
         setLed("ok");
         window.scrollTo({ top: 0, behavior: "smooth" });
         scheduleNextPoll();
